@@ -1063,7 +1063,7 @@ body.mob .skvid .skvbox{width:100%}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const GAMEVER='Ver 0.1.236'; // タイトル画面の右下に表示（更新のたびに上げる）
+const GAMEVER='Ver 0.1.237'; // タイトル画面の右下に表示（更新のたびに上げる）
 // タイトルの版の近くに出す、更新の日付と知らせ（Ver 0.1.223・ユーザーの依頼）。版ごとに書きかえる
 // Ver 0.1.227：更新のお知らせの一覧（ユーザーの文。新しいものが上）。タイトルの「詳細を見る」で出す。版ごとに上に足す
 const GAMENEWS_LIST=[
@@ -3239,10 +3239,16 @@ function openChest(){
    ボスの階・75F・100F・固定の階には出ない。この冒険でもう仲間にした（別れた）あとは出ない。断っただけなら、また出ることがある。
    JULIE_FORCE＝テストのために必ず出す */
 let JULIE_FORCE=false;
-function julieCleared(){try{return((VS&&VS.rec&&VS.rec.clear)||0)>=1;}catch(e){return false;}}
-function julieOK(){return!!G&&!G.village&&G.floor>=JULIE.from&&G.floor<DEEP&&G.floor!==DMID&&!bossFloor(G.floor)&&!fixedFloorOn()&&julieCleared()&&!G.recruited.has('julie')&&!julieHere()&&!G.mons.some(m=>m.kind==='npc'&&m.key==='julie');}
+/* Ver 0.1.237：テスト用の冒険の「必ず出す」（ユーザーの依頼）。G.testForce＝{elite:'tyrant'など,julie:true,pashon:true}（テスト用の冒険の画面でえらぶ。その冒険のあいだ、出せる階ごとに必ず出す）。
+   確率と、クリアの条件（ジュリー＝100F・パシオン＝50F）だけを飛ばす。出る階・ボスの階・パシオンはリゼルが一緒、などの決まりはそのまま */
+function testForce(k){return!!(G&&G.test&&G.testForce&&G.testForce[k]);}
+// Ver 0.1.237：ジュリーは「100F を 1 回クリアしたあと」（ユーザーの決定 2026-11-26 どおりに直した。前は 50F のクリアの記録を見ていた）
+function julieCleared(){try{return((VS&&VS.rec&&VS.rec.tclear)||0)>=1;}catch(e){return false;}}
+// パシオンは「50F を 1 回クリアしたあと」（ユーザーの決定 2026-11-29。今までどおり）
+function pashonCleared(){try{return((VS&&VS.rec&&VS.rec.clear)||0)>=1;}catch(e){return false;}}
+function julieOK(){return!!G&&!G.village&&G.floor>=JULIE.from&&G.floor<DEEP&&G.floor!==DMID&&!bossFloor(G.floor)&&!fixedFloorOn()&&(julieCleared()||testForce('julie'))&&!G.recruited.has('julie')&&!julieHere()&&!G.mons.some(m=>m.kind==='npc'&&m.key==='julie');}
 function juliePlace(){
-  if(!julieOK()||!(JULIE_FORCE||chance(JULIE.rate)))return false;
+  if(!julieOK()||!(JULIE_FORCE||testForce('julie')||chance(JULIE.rate)))return false;
   const t=freeTile({avoidShop:true});if(!t)return false;
   G.mons.push({kind:'npc',key:'julie',name:ALLY.julie.name,x:t.x,y:t.y,hp:1,maxHp:1,sleep:0});return true;}
 /* Ver 0.1.235：パシオン（ユーザーの決定 2026-11-29）。31〜99F（ボスの階・75F・100F・決まった形の階は出ない）に、1 階ごとに PASHON.rate で出る。
@@ -3251,11 +3257,12 @@ function juliePlace(){
    PASHON_FORCE＝テストのために必ず出す */
 let PASHON_FORCE=false;
 function rizelWith(){if(typeof allies==='undefined'||!G)return false;if(allies.some(a=>a.key==='rizel'))return true;
-  return!allies.length&&!(G.turn>0)&&Array.isArray(G.party)&&G.party.includes('rizel');}
+  // テスト用の冒険の最初の階は、えらんだ仲間（G.testAllies）
+  const L=G.test?G.testAllies:G.party;return!allies.length&&!(G.turn>0)&&Array.isArray(L)&&L.includes('rizel');}
 function pashonHere(){return typeof allies!=='undefined'&&allies.some(a=>a.key==='pashon');}
-function pashonOK(){return!!G&&!G.village&&G.floor>=PASHON.from&&G.floor<=PASHON.to&&G.floor!==DMID&&!bossFloor(G.floor)&&!fixedFloorOn()&&julieCleared()&&rizelWith()&&!G.recruited.has('pashon')&&!pashonHere()&&!G.mons.some(m=>m.kind==='npc'&&m.key==='pashon');}
+function pashonOK(){return!!G&&!G.village&&G.floor>=PASHON.from&&G.floor<=PASHON.to&&G.floor!==DMID&&!bossFloor(G.floor)&&!fixedFloorOn()&&(pashonCleared()||testForce('pashon'))&&rizelWith()&&!G.recruited.has('pashon')&&!pashonHere()&&!G.mons.some(m=>m.kind==='npc'&&m.key==='pashon');}
 function pashonPlace(){
-  if(!pashonOK()||!(PASHON_FORCE||chance(PASHON.rate)))return false;
+  if(!pashonOK()||!(PASHON_FORCE||testForce('pashon')||chance(PASHON.rate)))return false;
   const t=freeTile({avoidShop:true});if(!t)return false;
   G.mons.push({kind:'npc',key:'pashon',name:ALLY.pashon.name,x:t.x,y:t.y,hp:1,maxHp:1,sleep:0});return true;}
 // リゼルサポートが効いているか（パシオンとリゼルが、どちらも気絶せずに一緒にいる）
@@ -5749,6 +5756,8 @@ function eliteSpawnFloor(){
   const rooms=realRooms().filter(r=>!bad.has(r.idx)&&!quietRoom(r.idx));if(!rooms.length)return;
   const place=k=>{for(let n=0;n<40;n++){const t=freeTile({room:pick(rooms)});if(t&&cheb(t,P)>=6&&!isDoorway(t.x,t.y)){const m=eliteMake(k,t.x,t.y);G.mons.push(m);return m;}}return null;};
   const B=ELITE.bands.find(b=>b.f[0]<=f&&f<=b.f[1]);
+  // Ver 0.1.237：テスト用の冒険の「必ず出す」（えらんだ強敵を 1 体。守護獣・狩人は、その階層のもの）
+  if(G.test&&G.testForce&&G.testForce.elite){const k={rainbow:'e_rainbow',tyrant:'e_tyrant',sorcerer:'e_sorcerer',guard:B&&B.g,hunt:B&&B.h}[G.testForce.elite];if(k)place(k);return;}
   if(chance(ELITE.glob))place(pick(['e_tyrant','e_sorcerer']));
   else if(B&&chance(ELITE.band))place(pick([B.g,B.h]));
   if(chance(ELITE.rain))place('e_rainbow');
@@ -10389,6 +10398,12 @@ function testRunMenu(sel){ // テスト用の冒険（Ver 2.6.1）：好きな�
     if(on)c.allies=c.allies.filter(q=>q!==k);else if(c.allies.length<3)c.allies.push(k);else msg('連れていけるのは3人まで','info');saveVillage();testRunMenu(items.findIndex(i=>i.icon===k));}});}
   // Ver 0.1.197：新方式の魔法の試験（魔法つきの本編だけ。mnAvailable がある版）。オンにすると、仲間技の一覧に「新方式の魔法（試験）」
   if(typeof mnAvailable==='function'&&mnAvailable())items.push({label:'新方式の魔法の試験：'+(c.mnTest?'オン':'オフ'),col:'#9fe8ff',right:'切り替え',action:()=>{c.mnTest=!c.mnTest;saveVillage();testRunMenu(items.findIndex(i=>i.label.indexOf('新方式')===0));}});
+  // Ver 0.1.237：必ず出す（強敵・ジュリー・パシオン。ユーザーの依頼）
+  {const EL=[['','なし'],['tyrant','深淵の暴君'],['sorcerer','深淵の呪術師'],['guard','階層の守護獣'],['hunt','階層の狩人'],['rainbow','七色の幻獣']],fo=c.force||(c.force={}),ei=Math.max(0,EL.findIndex(e=>e[0]===(fo.elite||'')));
+    const re=l=>()=>{saveVillage();testRunMenu(items.findIndex(i=>i.label.indexOf(l)===0));};
+    items.push({label:'必ず出す 強敵：'+EL[ei][1],col:'#ffd24a',right:'51〜99F',action:()=>{fo.elite=EL[(ei+1)%EL.length][0];re('必ず出す 強敵')();}},
+      {label:'必ず出す ジュリー：'+(fo.julie?'出す':'出さない'),col:'#ffd24a',right:'51〜99F',action:()=>{fo.julie=!fo.julie;re('必ず出す ジュリー')();}},
+      {label:'必ず出す パシオン：'+(fo.pashon?'出す':'出さない'),col:'#ffd24a',right:'31〜99F・リゼルと',action:()=>{fo.pashon=!fo.pashon;re('必ず出す パシオン')();}});}
   items.push({label:'魔王化：'+(c.maou?'使える':'使えない'),right:'切り替え',action:()=>{c.maou=!c.maou;saveVillage();testRunMenu(items.length-3);}},
     {label:'この設定で出発する',col:'#ffd24a',action:()=>{closeAll();startTestRun(c);}},{label:'もどる',action:()=>{closeAll();testChest();}});
   openMenu({title:'テスト用の冒険',tcol:'#ffd24a',text:'好きな階・レベル・仲間で、すぐに迷宮へ出発できる。\n・この冒険は、図鑑・実績・記録・村の出来事に残らない\n・倒れても、持ち物とお金は出発前のまま（迷宮で拾った物は持ち帰れない）\n・持っている物（無限の草など）はそのまま持っていける\n\n仲間 '+c.allies.length+'/3：'+(c.allies.map(k=>ALLY[k].name).join('、')||'なし'),items});
@@ -10402,6 +10417,8 @@ function startTestRun(c){
   // Ver 0.1.197：新方式の魔法の試験（この冒険だけ。G.mnRun は、この冒険の壁・霧の印）
   if(c.mnTest&&typeof mnAvailable==='function'&&mnAvailable()){G.mnTest=true;G.mnRun='r'+Date.now().toString(36)+Math.floor(Math.random()*1e9).toString(36);}
   for(const k of c.allies)G.recruited.add(k);
+  // Ver 0.1.237：必ず出す（この冒険のあいだ）。最初の階のパシオンは、えらんだ仲間にリゼルがいるかで見る
+  {const fo=c.force||{};if(fo.elite||fo.julie||fo.pashon)G.testForce={elite:fo.elite||'',julie:!!fo.julie,pashon:!!fo.pashon};G.testAllies=c.allies.slice();}
   while(P.lv<Math.min(LVT.length,c.lv)){P.lv++;P.maxHp+=rr(3,5)+(P.lv>=15?1:0);}P.hp=P.maxHp;P.exp=LVT[P.lv-1]||0;
   allies=[];genFloor();
   for(const k of c.allies){let sp=null;for(const[dx,dy]of D8){const x=P.x+dx,y=P.y+dy;if(pass(x,y)&&!entityAt(x,y)){sp={x,y};break;}}if(!sp)sp=freeTile({})||{x:P.x,y:P.y};allies.push(makeAllyObj(k,sp.x,sp.y,c.alv));}
@@ -10409,6 +10426,7 @@ function startTestRun(c){
   msg('── テスト用の冒険 '+G.floor+'F ──','gold');msg('Lv'+P.lv+'で出発した。【'+band(G.floor).name+'】（図鑑・実績・記録には残らない）','r3');
   if(allies.length)msg('仲間：'+allies.map(a=>a.name+' Lv'+a.lv).join('、'),'good');if(G.maou)msg('魔王化：使える（'+(MOB?'「魔王」ボタン':'Yキー')+'）','r3');
   if(G.mnTest)msg('新方式の魔法の試験：オン（仲間技の一覧から唱える）','r3');
+  if(G.testForce){const f=G.testForce,L=[];if(f.elite)L.push('強敵');if(f.julie)L.push('ジュリー');if(f.pashon)L.push('パシオン');msg('必ず出す：'+L.join('・')+'（出せる階だけ。ボスの階などには出ない）','r3');}
   eliteFloorMsg();
   setSong(baseSong());bgmStart();render();saveGame();}
 function testGive(k){if(P.inv.length>=20){msg('持ち物がいっぱいで受け取れない','bad');return false;}const it=createItem(k);it.test=true;P.inv.push(it);msg(itemName(it)+'を受け取った（テスト用）','gold');sfx('pickup');return true;}
