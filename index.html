@@ -1063,7 +1063,7 @@ body.mob .skvid .skvbox{width:100%}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const GAMEVER='Ver 0.1.242'; // タイトル画面の右下に表示（更新のたびに上げる）
+const GAMEVER='Ver 0.1.243'; // タイトル画面の右下に表示（更新のたびに上げる）
 // タイトルの版の近くに出す、更新の日付と知らせ（Ver 0.1.223・ユーザーの依頼）。版ごとに書きかえる
 // Ver 0.1.227：更新のお知らせの一覧（ユーザーの文。新しいものが上）。タイトルの「詳細を見る」で出す。版ごとに上に足す
 const GAMENEWS_LIST=[
@@ -3878,6 +3878,8 @@ function f30Battle(){ // 扉が閉まり、戦いが始まる
 function f30Yield(m,killer){
   const f=G&&G.fixed;if(!f||f.ev!=='battle'||m.key!=='sevran')return false;
   m.hp=1;m.hostile=false;m.yielded=1;m.sleep=0;m.slip=null;m.stun=0;m.conf=0;f.ev='after';busy=true;
+  // Ver 0.1.243：イベントの前に、気絶と状態異常をすべて治す（combat.js の eventCureAll）
+  eventCureAll();
   dexMon(m.key,true);statAdd('kills');memBoss(m.key);G.kills++;G.lastKill=G.turn;
   if(P.lv<=20&&!(G.start>1))achUnlock('lowlv');
   if(killer===P)mpGain(2);
@@ -4062,6 +4064,8 @@ function f50Battle(){
 function f50Yield(m,killer){
   const f=G&&G.fixed;if(!f||f.id!==50||f.ev!=='battle'||m.key!=='galdin')return false;
   m.hp=1;m.hostile=false;m.yielded=1;m.sleep=0;m.slip=null;m.stun=0;m.conf=0;f.ev='after';busy=true;
+  // Ver 0.1.243：イベントの前に、気絶と状態異常をすべて治す（combat.js の eventCureAll）
+  eventCureAll();
   dexMon(m.key,true);statAdd('kills');memBoss(m.key);G.kills++;G.lastKill=G.turn;
   if(killer===P)mpGain(2);
   if(m.exp>0){gainExp(ringIs('lring')?Math.round(m.exp*1.3):m.exp);for(const a of allies)allyExp(a,a===killer?m.exp:Math.ceil(m.exp/2));}
@@ -4274,6 +4278,8 @@ function f100Yield(m,killer){
   const f=G&&G.fixed;if(!f||f.id!==100||f.ev!=='battle'||m.key!=='shadowking')return false;
   if(f.rep)return f100SparEnd(m,killer); // Ver 0.1.69：2回目からの手合わせ
   m.hp=1;m.hostile=false;m.yielded=1;m.sleep=0;m.slip=null;m.stun=0;m.conf=0;f.ev='after';busy=true;
+  // Ver 0.1.243：イベントの前に、気絶と状態異常をすべて治す（combat.js の eventCureAll）
+  eventCureAll();
   dexMon(m.key,true);statAdd('kills');memBoss(m.key);G.kills++;G.lastKill=G.turn;
   if(killer===P)mpGain(2);
   if(m.exp>0){gainExp(ringIs('lring')?Math.round(m.exp*1.3):m.exp);for(const a of allies)allyExp(a,a===killer?m.exp:Math.ceil(m.exp/2));}
@@ -4353,6 +4359,8 @@ function f100SparTalk(m){
 }
 function f100SparEnd(m,killer){ // 手合わせに勝った：吹き飛んで、先に村へ
   const f=G.fixed;m.hp=1;m.hostile=false;m.yielded=1;m.sleep=0;m.slip=null;m.stun=0;m.conf=0;f.ev='rep';f.spar=0;
+  // Ver 0.1.243：イベントの前に、気絶と状態異常をすべて治す（combat.js の eventCureAll）
+  eventCureAll();
   dexMon(m.key,true);statAdd('kills');memBoss(m.key);G.kills++;G.lastKill=G.turn;if(killer===P)mpGain(2);
   // Ver 0.1.193（R8A）：100F の手合わせに勝ったときも、ボスの魔法素材（magicmat.js）
   if(typeof mmBossDrop==='function')mmBossDrop(m);
@@ -4471,6 +4479,16 @@ function allyOrdSync(){if(!G)return[];const ks=allies.map(a=>a.key);let o=Array.
   for(const k of ks)if(!o.includes(k))o.push(k);G.allyOrd=o;return o;}
 function allyOrdSort(){if(!G||!Array.isArray(G.allyOrd))return;const o=allyOrdSync(),ix=k=>o.indexOf(k);
   allies.sort((a,b)=>((a.down>0?1:0)-(b.down>0?1:0))||ix(a.key)-ix(b.key));}
+/* Ver 0.1.243（ユーザーの依頼・決定 2026-12-09）：30F・50F・100F のボスを倒してイベントが始まる前に、ラズと仲間の気絶・状態異常をすべて治す。
+   気絶した仲間は、HP を全回復して起きる（ユーザーの決定）。気絶していない人の HP は変えない。
+   治すもの：気絶・火傷・凍え・しびれ・毒・眠り・混乱・祟り。
+   知らせの文・光の演出は出さない（ユーザーの決定：すぐにイベントを進める。イベントの妨げにしない） */
+function eventCureAll(){
+  let n=0;
+  for(const a of allies){if(a.down>0){a.down=0;a.hp=a.maxHp;n++;}}
+  if(n)allyOrdSort();
+  for(const c of[P,...allies]){if(cureAll(c,true))n++;if(c.curse>0){delete c.curse;n++;}}
+  return n;}
 function makeHostile(m){if(m.key==='shopkeeper'&&!m.hostile){m.hostile=true;msg('商人「何をするんですか！」 商人が怒った！','bad');}}
 function dmgMon(m,n,killer){
   if(m.yielded)return;
