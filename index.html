@@ -1068,7 +1068,7 @@ body.mob .menu .mx .mpor{height:130px}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const GAMEVER='Ver 0.1.245'; // タイトル画面の右下に表示（更新のたびに上げる）
+const GAMEVER='Ver 0.1.246'; // タイトル画面の右下に表示（更新のたびに上げる）
 // タイトルの版の近くに出す、更新の日付と知らせ（Ver 0.1.223・ユーザーの依頼）。版ごとに書きかえる
 // Ver 0.1.227：更新のお知らせの一覧（ユーザーの文。新しいものが上）。タイトルの「詳細を見る」で出す。版ごとに上に足す
 const GAMENEWS_LIST=[
@@ -2045,6 +2045,13 @@ MON.stardragon.hp=1600;
 MON.maouphantom=Object.assign({},MON.shadowking,{name:'魔王の幻影',shape:'maouphantom',C:'#1a1028',hp:Math.round(MON.shadowking.hp*1.3),atk:Math.round(MON.shadowking.atk*1.3),wake:'',death:'',noAwake2:true});
 // Ver 0.1.152：100F のアステルの HP は、3000 より少なければ 3000（ユーザー指定）。魔王の幻影（3640）は変えないので、幻影を作ったあとに変える
 if(MON.shadowking.hp<3000)MON.shadowking.hp=3000;
+// Ver 0.1.246：ボスの HP（ユーザー指定 2026-12-09。攻撃力は変えない）。60F イグニス 2500・70F ミラージュ 2900・80F フロスティア 3600・90F ヴォルガ 4500・100F アステルと魔王の幻影 5000
+MON.ignis.hp=2500;
+MON.mirage.hp=2900;
+MON.frostia.hp=3600;
+MON.volga.hp=4500;
+MON.shadowking.hp=5000;
+MON.maouphantom.hp=5000;
 /* ---- Ver 0.1.232：深層の強敵 13 体（ユーザーの決定 2026-11-26。絵は Codex の deep_elites_24x24_v1・2026-11-27 採用）----
    51〜99F（ボスの階・75F・100F・超モンスターハウスの中はのぞく）に、まれに出る。1 つの階に強敵は 1 体まで（七色の幻獣は別）。
    強さは、その階に出るふつうの敵のうち HP がいちばん多い敵（eliteRef）をもとに、出たときに決める（下の表の hp・atk・def は 51F のときの見本・図鑑用）。
@@ -4977,14 +4984,48 @@ function stormStrike(m){ // 予告したマスに雷が落ちる
   if(G.mnIns&&typeof mnWallsIn==='function')for(const w of mnWallsIn(cells))mnWallHit(w,Math.max(1,Math.round(m.atk*1.3)),mnTags('magic','bolt'));
   for(const c of[P,...allies])if(c.hp>0&&!(c.down>0)&&cells.some(([a,b])=>a===c.x&&b===c.y)){hit++;elemHit(m,c,'bolt',m.atk*1.3,'落雷が');if(G.over)return;}
   if(!hit)msg('しかし、うまくかわした！','good');}
-function shadowWave(m){ // 闇の波動：まわり2マスにダメージ＋魔王の力を奪う
-  msg(m.name+'の「闇の波動」！','bad');shakeA=Math.max(shakeA,8);const[cx,cy]=ctr(m);burst(cx,cy,50,'#6a2aa0',70,1.2,-4,true);burst(cx,cy,20,'#ff2a4a',50,0.8,-2,true);
-  const cells=[];for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(pass(m.x+dx,m.y+dy))cells.push([m.x+dx,m.y+dy]);fx(cells,'rgba(110,40,170,0.6)');
+// Ver 0.1.246：アステルは「聖なる波動」、魔王の幻影は「闇の波動」（ユーザーの決定。中身は同じ）。聖なる波動の色は、金と白（Claude が決めた・仮）
+function waveName(m){return m&&m.key==='maouphantom'?'闇の波動':'聖なる波動';}
+function shadowWave(m){ // 波動：まわり2マスにダメージ＋魔王の力を奪う
+  const nm=waveName(m),holy=nm!=='闇の波動';
+  msg(m.name+'の「'+nm+'」！','bad');shakeA=Math.max(shakeA,8);const[cx,cy]=ctr(m);burst(cx,cy,50,holy?'#ffe8a0':'#6a2aa0',70,1.2,-4,true);burst(cx,cy,20,holy?'#ffffff':'#ff2a4a',50,0.8,-2,true);
+  const cells=[];for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(pass(m.x+dx,m.y+dy))cells.push([m.x+dx,m.y+dy]);fx(cells,holy?'rgba(255,230,150,0.6)':'rgba(110,40,170,0.6)');
   const el=['fire','ice','bolt'][(m.wave=(m.wave||0)+1)%3];msg('波動は'+ELEM[el].nm+'の力をまとっている！','bad');
   // Ver 0.1.197：範囲の中の新方式の魔法の壁にも当たる（魔法＋属性）
   if(G.mnIns&&typeof mnEnemyAreaWalls==='function')mnEnemyAreaWalls(m,2,m.d.brd||66,'magic',el);
-  for(const c of partyNear(m,2)){elemHit(m,c,el,m.d.brd||66,'闇の波動が');if(G.over)return;}
+  for(const c of partyNear(m,2)){elemHit(m,c,el,m.d.brd||66,nm+'が');if(G.over)return;}
   if(maouOn()){if(maouActive()){P.maou=Math.max(1,P.maou-2);P.mh=Math.min(P.mh||0,P.maou-1);msg('魔王の姿が揺らいだ…！（残り'+P.maou+'ターン）','bad');}else if((P.mp||0)>0){P.mp=Math.max(0,(P.mp||0)-20);msg('魔王の力を奪われた…！','bad');popText(P,'力を奪われた','#c080ff');}}}
+/* Ver 0.1.246：アステル（魔王の幻影も）の「スラッシュ」（ユーザーの決定 2026-12-09）。
+   20% で、ねらう相手のいる方向（8 方向のどれか・まっすぐ・10 マス以内）を向いて使う。
+   向いた方向にまっすぐ 10 マス。壁で止まり、魔法の壁があれば、そこで止まる（壁より後ろには届かない。壁は傷つけない）。
+   列の中のラズと仲間（気絶していない）の、今の HP の半分を減らす（端数は切り捨て。守り・盾・魔王化などで減らさない。この技だけでは倒れない）。
+   そのあと 60% で混乱（2〜3 ターン。今までの混乱の守りは効く） */
+const SLASH={p:0.2,len:10,conf:0.6};
+function slashCells(m,d){
+  const mbw=G.mbIns&&typeof mbInsList==='function'?mbInsList().filter(x=>x.kind==='wall'):[];
+  const cells=[];let x=m.x,y=m.y,wall=false;
+  for(let i=0;i<SLASH.len;i++){const nx=x+d[0],ny=y+d[1];
+    // 地形の壁・新方式の魔法の壁（pass で止まる）
+    if(!pass(nx,ny)||!diagOK(x,y,d[0],d[1])){wall=!!(G.mnIns&&typeof mnWallAt==='function'&&mnWallAt(nx,ny));break;}
+    // 錬成魔法の壁
+    if(mbw.some(w=>w.cells.some(q=>q[0]===nx&&q[1]===ny))){wall=true;break;}
+    x=nx;y=ny;cells.push([x,y]);}
+  return{cells,wall};}
+function astelSlash(m,d){
+  m.fdir=d.slice();if(d[0])m.face=d[0];
+  msg(m.name+'の「スラッシュ」！','bad');sfx('slash');shakeA=Math.max(shakeA,9);
+  const R=slashCells(m,d);fx(R.cells,'rgba(255,245,210,0.75)');
+  if(R.wall)msg('魔法の壁がスラッシュを止めた！','good');
+  for(const c of[P,...allies]){
+    if(G.over)return;
+    if(!(c.hp>0)||c.down>0||!R.cells.some(([a,b])=>a===c.x&&b===c.y))continue;
+    const dm=Math.floor(c.hp/2);
+    if(dm>0){c.hp-=dm;hurtFx(c,dm);msg(nameOf(c)+'に'+dm+'のダメージ（今のHPの半分）','bad');if(c===P){mpGain(1);sfx('hurt');}else skGain(c,1);if(typeof hitWake==='function')hitWake(c,dm);}
+    const n=chance(.5)?2:3;
+    if(c===P){if(statusImmune()||ringIs('rsleep'))msg('しかし混乱を防いだ','good');else if(gWard('混乱')){}else if(chance(SLASH.conf)){P.conf=Math.max(P.conf||0,n);popText(P,'混乱','#e0a0ff');msg('混乱してしまった！（'+n+'ターン）','bad');}}
+    else if(!(c.guardT>0)&&chance(SLASH.conf)){c.conf=Math.max(c.conf||0,n);popText(c,'混乱','#e0a0ff');msg(c.name+'は混乱した','bad');}
+  }
+}
 function bossAI(m){
   const t=pickTarget(m);const ok=!m.spJust;m.spJust=0; // Ver 0.1.73：技の「何ターンごと」はやめて、確率だけ。ただし技を使った次のターンは、技を使わない（2ターン続けて技を出さない）
   if(m.charge&&!m.sealed){stormStrike(m);return true;}
@@ -5012,9 +5053,12 @@ function bossAI(m){
       if(cheb({x,y},t)===1){fx(linePath(m,{x,y}),'rgba(255,240,140,0.6)');m.x=x;m.y=y;m.fdir=[sx,sy];if(sx)m.face=sx;msg(m.name+'の「雷光の突進」！','bad');monAttack(m,t);return true;}}
     return false;}
   if(m.d.ai==='shadow'){
-    if(!m.awake2&&!m.d.noAwake2&&m.hp<m.maxHp*0.5){m.awake2=1;m.atk=Math.round(m.atk*1.25);if(m.atk0)m.atk0=Math.round(m.atk0*1.25);cutin('shadowking','勇者の本気','HPが半分を切った！ …アステルの目つきが変わった','#b060ff',{t0:now()+200,dur:1900});const h=Math.round(m.maxHp*0.08);m.hp=Math.min(m.maxHp,m.hp+h);healFx(m,h);
-      msg('アステル「……しかたないな。少しだけ、本気を出そうか」','bad');msg('アステルが本気になった！ 攻撃力が1.25倍になり、HPが少し回復した（倒れたのではない。ここからが本番だ）','bad');
+    if(!m.awake2&&!m.d.noAwake2&&m.hp<m.maxHp*0.5){m.awake2=1;m.atk=Math.round(m.atk*1.25);if(m.atk0)m.atk0=Math.round(m.atk0*1.25);cutin('shadowking','勇者の本気','HPが半分を切った！ …アステルの目つきが変わった','#b060ff',{t0:now()+200,dur:1900});
+      // Ver 0.1.246：勇者の本気で HP は回復しない（ユーザーの決定）
+      msg('アステル「……しかたないな。少しだけ、本気を出そうか」','bad');msg('アステルが本気になった！ 攻撃力が1.25倍になった（倒れたのではない。ここからが本番だ）','bad');
       G.flash={t0:now(),c:'110,30,170',d:800};sfx('maou');shakeA=Math.max(shakeA,12);return true;}
+    // Ver 0.1.246：スラッシュ（20%）。向いた方向にまっすぐ 10 マス
+    {const dx=t.x-m.x,dy=t.y-m.y;if(ok&&(dx||dy)&&(dx===0||dy===0||Math.abs(dx)===Math.abs(dy))&&cheb(m,t)<=SLASH.len&&sees(m,t,2)&&chance(SLASH.p)){astelSlash(m,[Math.sign(dx),Math.sign(dy)]);m.spJust=1;return true;}}
     if(ok&&cheb(m,t)<=2&&chance(.4)){shadowWave(m);m.spJust=1;return true;}
     const dx=t.x-m.x,dy=t.y-m.y;if(cheb(m,t)===1&&diagOK(m.x,m.y,dx,dy)){m.fdir=[dx,dy];if(dx)m.face=dx;const cs=fanCells(m.x,m.y,[dx,dy]);
       for(const c of[P,...allies])if(!G.over&&c.hp>0&&!(c.down>0)&&cs.some(([a,b])=>a===c.x&&b===c.y))monAttack(m,c);return true;}
@@ -5026,7 +5070,7 @@ function bossAI(m){
       if(sp){warpFx(m);m.x=sp.x;m.y=sp.y;m.rx=undefined;warpFx(m);msg(m.name+'は鏡の中へ消え、別の場所に現れた','bad');m.spJust=1;return true;}}
     return false;}
   if(m.d.ai==='bfly'){
-    if(m.hp<m.maxHp*.4&&ok&&chance(.35)){const h=Math.round(m.maxHp*.15);m.hp=Math.min(m.maxHp,m.hp+h);healFx(m,h);msg(m.name+'は魔法で傷を癒やした！','bad');m.spJust=1;return true;}
+    // Ver 0.1.246：30F のセヴランの回復（HP4割未満で最大HPの15%）はなくした（ユーザーの決定）
     if(ok&&cheb(m,t)<=5&&chance(m.usedS?.3:.6)){bflyPowder(m);m.spJust=1;m.usedS=1;return true;} // Ver 0.1.53：1回目の紫の霧は出しやすく（倒される前に見られるように）
     // Ver 0.1.73：全体への炎の魔法（攻撃×0.5・火傷）。Ver 0.1.120：前は順番が最後でほとんど出なかったので、霧のすぐ後に動かした（ユーザーの依頼「全体炎症攻撃」）
     if(ok&&chance(.3)){bflyFlame(m);m.spJust=1;return true;}
@@ -10960,7 +11004,7 @@ function dexList(cat,sel){
   openMenu({title:'図鑑：'+DEXCAT.find(c=>c[0]===cat)[1]+'（'+x+' / '+y+'）',items,lr:null});
   if(sel){const m=MS[MS.length-1];m.sel=Math.max(0,Math.min(sel,items.length-1));drawMenu();}
 }
-function monNotes(d){const o=[];if(d.elite)o.push(d.elite==='rainbow'?'見つかると逃げ、5ターンで消える。どの攻撃も1ダメージ。状態異常・杖が効かない':d.elite==='tyrant'?'ときどき2回つづけて攻撃する':d.elite==='sorcerer'?'離れて雷・眠りの魔法。近づくと瞬間移動で離れる':d.elite==='guard'?'まわり1マスに'+ELEM[d.gel].nm+'の攻撃（3ターンに1回）'+(d.reflect?'・攻撃の一部をはね返す':''):'見つけると追ってくる','深層の強敵（強さは出た階で変わる）');if(d.breath)o.push(d.el==='ice'?'凍てつく息を吐く（凍え）':'炎を吐く（火傷）');if(d.caster&&d.el)o.push(ELEM[d.el].nm+'の魔法（'+ELEM[d.el].st+'）');if(d.elm)o.push('攻撃がときどき'+ELEM[d.elm[0]].nm+'属性になる（'+ELEM[d.elm[0]].st+'）');if(d.area)o.push('広範囲の「'+d.area.nm+'」（'+ELEM[d.area.el].st+'）');if(d.boss)o.push('部屋から逃げると傷を癒やす');if(d.drain)o.push('HPを吸い取る');if(d.summon)o.push('仲間を呼ぶ');if(d.speed===2)o.push('動きが速い');if(d.move==='room')o.push('部屋から出ない');if(d.ai==='bfly')o.push('1マス飛び越えて攻撃','紫の霧で眠らせる','回復する');if(d.ai==='frost')o.push('絶対零度（まわり4マス・凍って動けない）','HPが減ると氷の鎧');if(d.ai==='storm')o.push('落雷（光ったマスに次のターン落ちる）','雷光の突進');if(d.ai==='shadow')o.push('前方3方向の攻撃','闇の波動（魔王の力を奪う）','HPが減ると本気を出す');if(d.ai==='ignis')o.push('業火（まわり3マス＋火傷）');if(d.ai==='mirage')o.push('攻撃をはね返すことがある','幻影を呼び出す','鏡の中を移動する');if(d.ai==='cerb')o.push('前方3方向に噛みつく','たまに3回攻撃','月賦ブレス（まっすぐ10マス＋毒）');if(NOSLEEP.includes(d.shape)||d.nosleep)o.push('眠らない');if(d.shape==='bat'||d.shape==='wisp'||d.shape==='ghost'||d.shape==='eye')o.push('空を飛ぶ');return o.length?'特徴：'+o.join('・'):'';}
+function monNotes(d){const o=[];if(d.elite)o.push(d.elite==='rainbow'?'見つかると逃げ、5ターンで消える。どの攻撃も1ダメージ。状態異常・杖が効かない':d.elite==='tyrant'?'ときどき2回つづけて攻撃する':d.elite==='sorcerer'?'離れて雷・眠りの魔法。近づくと瞬間移動で離れる':d.elite==='guard'?'まわり1マスに'+ELEM[d.gel].nm+'の攻撃（3ターンに1回）'+(d.reflect?'・攻撃の一部をはね返す':''):'見つけると追ってくる','深層の強敵（強さは出た階で変わる）');if(d.breath)o.push(d.el==='ice'?'凍てつく息を吐く（凍え）':'炎を吐く（火傷）');if(d.caster&&d.el)o.push(ELEM[d.el].nm+'の魔法（'+ELEM[d.el].st+'）');if(d.elm)o.push('攻撃がときどき'+ELEM[d.elm[0]].nm+'属性になる（'+ELEM[d.elm[0]].st+'）');if(d.area)o.push('広範囲の「'+d.area.nm+'」（'+ELEM[d.area.el].st+'）');if(d.boss)o.push('部屋から逃げると傷を癒やす');if(d.drain)o.push('HPを吸い取る');if(d.summon)o.push('仲間を呼ぶ');if(d.speed===2)o.push('動きが速い');if(d.move==='room')o.push('部屋から出ない');if(d.ai==='bfly')o.push('1マス飛び越えて攻撃','紫の霧で眠らせる','回復する');if(d.ai==='frost')o.push('絶対零度（まわり4マス・凍って動けない）','HPが減ると氷の鎧');if(d.ai==='storm')o.push('落雷（光ったマスに次のターン落ちる）','雷光の突進');if(d.ai==='shadow')o.push('前方3方向の攻撃',(d.shape==='maouphantom'?'闇の波動':'聖なる波動')+'（魔王の力を奪う）','スラッシュ（まっすぐ10マス・今のHPの半分・混乱）');if(d.ai==='shadow'&&!d.noAwake2)o.push('HPが減ると本気を出す');if(d.ai==='ignis')o.push('業火（まわり3マス＋火傷）');if(d.ai==='mirage')o.push('攻撃をはね返すことがある','幻影を呼び出す','鏡の中を移動する');if(d.ai==='cerb')o.push('前方3方向に噛みつく','たまに3回攻撃','月賦ブレス（まっすぐ10マス＋毒）');if(NOSLEEP.includes(d.shape)||d.nosleep)o.push('眠らない');if(d.shape==='bat'||d.shape==='wisp'||d.shape==='ghost'||d.shape==='eye')o.push('空を飛ぶ');return o.length?'特徴：'+o.join('・'):'';}
 /* ---- 鍛冶屋（合成の袋と同じ合成を、ゴールドで） ---- */
 function smithCost(si,mat){return 1000+200*Math.max(0,mat?mat.plus:0);} // Ver 2.7.0：素材の＋1ごとに200G
 function smithMenu(){
