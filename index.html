@@ -1068,7 +1068,7 @@ body.mob .menu .mx .mpor{height:130px}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const GAMEVER='Ver 0.1.247'; // タイトル画面の右下に表示（更新のたびに上げる）
+const GAMEVER='Ver 0.1.248'; // タイトル画面の右下に表示（更新のたびに上げる）
 // タイトルの版の近くに出す、更新の日付と知らせ（Ver 0.1.223・ユーザーの依頼）。版ごとに書きかえる
 // Ver 0.1.227：更新のお知らせの一覧（ユーザーの文。新しいものが上）。タイトルの「詳細を見る」で出す。版ごとに上に足す
 const GAMENEWS_LIST=[
@@ -1116,7 +1116,8 @@ const RAZ_WALK_HOLD=300; // 高い絵のキャラ（ラズ・セヴラン・リ�
  const OLDNAME_KEYS=['public_game_village','public_game_village_bk','public_game_save','public_game_save_bad','public_game_rec','public_game_perm','public_game_dex','public_game_story','public_game_evpreview'];
  try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&OLDNAME_KEYS.indexOf(k)>=0)ks.push(k);}
   for(const k of ks){const s=localStorage.getItem(k);if(!s)continue;let t=s;for(const[a,b]of R)t=t.split(a).join(b);if(t!==s)localStorage.setItem(k,t);}}catch(e){}})();
-const TS=24,MW=56,MH=36,LAST=50,MIDF=30,DEEP=100,DMID=75; // DEEP=一番深い階（2回目以降のクリアで50Fの先へ）DMID=深層の一区切り（帰還の魔法陣）
+const TS=24,MW=56,MH=36,LAST=50,MIDF=30,DEEP=100,DMID=75,PORT80=80;
+// DEEP=一番深い階（2回目以降のクリアで50Fの先へ）DMID=75F（大扉の階）。PORT80＝ボスを倒すと帰還の魔法陣が出る深層の階（Ver 0.1.248。前は 75F に最初からあった）
  // LAST=最終階 MIDF=一区切りの階（ボスを倒すと帰還の魔法陣） // 最終階（BANDS の最後の行と合わせる）
 let SC=2,NW=504,NH=312,CW=1008,CH=624,PW=252,PH=156,BOSSY=104;
 function setZoom(z){SC=z;NW=CW/z;NH=CH/z;try{localStorage.setItem('public_game_zoom',String(z));}catch(e){}}
@@ -3227,9 +3228,7 @@ function genFloor(){
     G.mons=G.mons.filter(m=>!(m.x===spot.x&&m.y===spot.y));
     const b=makeMon(bossK,spot.x,spot.y);b.sleep=999;b.broom=roomOf(spot.x,spot.y);G.mons.push(b);G.bossName=b.name;G.sealed=G.floor!==LAST||deepOn();
   }
-  if(G.floor===DMID){ // 75F：大扉が開く階。帰還の魔法陣は最初から、スタートの部屋に
-    let best=null;for(let d=2;d<=4&&!best;d++)for(const[dx,dy]of D8){const x=P.x+dx*d,y=P.y+dy*d;if(pass(x,y)&&roomOf(x,y)===startR.idx&&!entityAt(x,y)&&!itemAt(x,y)&&!trapAt(x,y)){best={x,y};break;}}
-    if(!best){const t=freeTile({room:startR,noItem:true,noTrap:true});if(t)best=t;}if(best)G.portal={x:best.x,y:best.y};}
+  // Ver 0.1.248：ユーザーの依頼で、75F の帰還の魔法陣はやめた。80F のボスを倒したときに出す（combat.js の bossDefeated）
   try{craftCratePlace();}catch(e){} // Ver 0.1.55：31F 以降の資材箱（1つの階に最大1箱）
   // Ver 0.1.232：深層の強敵（ai.js の eliteSpawnFloor）
   eliteSpawnFloor();
@@ -3241,7 +3240,7 @@ function isDoorway(x,y){if(roomOf(x,y)<0)return false;for(const[dx,dy]of D8){con
 function portalHere(){const q=G&&G.portal;return!!(q&&q.x===P.x&&q.y===P.y);}
 function portalPrompt(){
   if(!portalHere()||G.over){render();return;}
-  openMenu({title:'帰還の魔法陣',tcol:'#9fe8ff',text:'やわらかな光を放つ魔法陣だ。\nここに乗れば、持ち物を持ったまま村へ帰ることができる。\n\n'+(G.floor===DEEP?'※この転移円陣は、一度使うと消えてしまう。':G.floor>LAST?'※76Fへ進むと、この魔法陣は消えてしまう。\nその先から帰るには「帰還の巻物」か、100Fの玉座で決着をつけるしかない。':G.floor===LAST&&!G.stairs?'※この魔法陣で、村の共同管理棟へ帰ることができる。':G.floor===LAST?'※51Fへ進むと、この魔法陣は消えてしまう。\nその先から帰るには「帰還の巻物」か、75Fの大扉の前の魔法陣しかない。':!G.stairs?'':'※31Fへ進むと、この魔法陣は消えてしまう。\nその先から帰るには「帰還の巻物」か、50Fの転移円陣しかない。'),items:[
+  openMenu({title:'帰還の魔法陣',tcol:'#9fe8ff',text:'やわらかな光を放つ魔法陣だ。\nここに乗れば、持ち物を持ったまま村へ帰ることができる。\n\n'+(G.floor===DEEP?'※この転移円陣は、一度使うと消えてしまう。':G.floor>LAST?'※81Fへ進むと、この魔法陣は消えてしまう。\nその先から帰るには「帰還の巻物」か、100Fの玉座で決着をつけるしかない。':G.floor===LAST&&!G.stairs?'※この魔法陣で、村の共同管理棟へ帰ることができる。':G.floor===LAST?'※51Fへ進むと、この魔法陣は消えてしまう。\nその先から帰るには「帰還の巻物」か、80Fのボスを倒したあとの魔法陣しかない。':!G.stairs?'':'※31Fへ進むと、この魔法陣は消えてしまう。\nその先から帰るには「帰還の巻物」か、50Fの転移円陣しかない。'),items:[
     {label:'村へ帰る',col:'#9fe8ff',action:()=>{closeAll();returnHome('portal');}},
     {label:'このまま冒険を続ける',action:()=>{closeAll();render();}}]});
 }
@@ -4224,10 +4223,11 @@ function f50Draw(t,cpx,cpy,lights){
    記録：勝ったときに、真のクリアの回数（VS.rec.tclear）と、アステルがラズの家で待っている印（VS.a100）。仲間になるのは次の版の、ラズの家のイベントのあと。
    TRUE END の画面は出さない（ユーザー決定）。 */
 const F100EV={goal:{x:35,y:7},slots:[[28,14],[28,15],[28,16]],step:190,stand:{x:41,y:5},chest:{x:28,y:7}};
+// Ver 0.1.248：ユーザーの依頼で会話を短くした（s1 は 4 行目のあとに「そうだけど、何か？」を足し、前の 5〜12 行目・29〜30 行目をけずった）。新しい行の表情 lazy は仮
 const F100TALK={
-  s1:[['astel','lazy','おや、君は？ ……たしかどこかで……'],['astel','normal','……村にいた子かい？ 僕に何の用？'],['raz','sorry','ラ、ラズです。あなたを探して、ここまで来ました'],['astel','amazed','僕を？'],['raz','normal','あなたが……勇者アステル様なんですよね？'],['astel','lazy','そう呼ばれていた時期もあったね'],['raz','normal','魔王を倒した、伝説の勇者……'],['astel','lazy','昔の話だよ。今は見てのとおり、静かに暮らしているだけさ']],
-  s2:[['raz','normal','迷宮の管理を任されていたと聞きました'],['astel','amazed','……誰から聞いたんだい？'],['raz','normal','みんなからです'],['astel','tease','みんな、か。それは逃げ道がなさそうだ'],['raz','sorry','どうして、何もせずにここにいるんですか？'],['astel','tease','何もしていないわけじゃないよ。本を読んだり、剣の手入れをしたり……'],['raz','surprise','そういうことではありません！'],['astel','earnest','……うん。そうだよね'],['astel','normal','魔王を倒した後、国王からこの迷宮を任されてね'],['astel','lazy','魔物の把握、物資の管理、各階の修繕、報告書……。剣で片づく仕事は、一つもなかった'],['raz','normal','だから、逃げたんですか？'],['astel','lazy','……まあ、簡単に言えば'],['raz','surprise','簡単に言わないでください！'],['raz','sorry','村は壊れたままで、食べるものも足りなくて……。みんなで少しずつ復興しているんです'],['raz','sorry','管理する人がいなくなった迷宮へ、何度も資源を探しに来ました'],['astel','amazed','……君たちだけで、ここまで？'],['raz','yes','はい'],['astel','earnest','それは……ずいぶん無茶をしたね'],['raz','normal','誰かがやらないと、村がなくなってしまいますから']],
-  s3a:[['raz','yes','村へ来てください'],['astel','amazed','……僕が？'],['raz','yes','はい。まず、みんなに話をしてください'],['astel','normal','それは、管理の仕事へ戻れということかな'],['raz','normal','全部を一人でやってくださいとは言いません。でも、何も言わずに逃げたままでは駄目です'],['astel','tease','厳しいなぁ'],['raz','sorry','ここまで来るの、本当に大変だったんですよ！'],['astel','fun','それは見れば分かるよ。君は、僕が思っていたよりずっと頑固らしい'],['raz','yes','帰ってくれるまで、諦めません！'],['raz','surprise','僕たちは、遊びでここまで来たんじゃありません！']],
+  s1:[['astel','lazy','おや、君は？ ……たしかどこかで……'],['astel','normal','……村にいた子かい？ 僕に何の用？'],['raz','sorry','ラ、ラズです。あなたを探して、ここまで来ました'],['astel','amazed','僕を？'],['astel','lazy','そうだけど、何か？']],
+  s2:[['raz','sorry','どうして、何もせずにここにいるんですか？'],['astel','tease','何もしていないわけじゃないよ。本を読んだり、剣の手入れをしたり……'],['raz','surprise','そういうことではありません！'],['astel','earnest','……うん。そうだよね'],['astel','normal','魔王を倒した後、国王からこの迷宮を任されてね'],['astel','lazy','魔物の把握、物資の管理、各階の修繕、報告書……。剣で片づく仕事は、一つもなかった'],['raz','normal','だから、逃げたんですか？'],['astel','lazy','……まあ、簡単に言えば'],['raz','surprise','簡単に言わないでください！'],['raz','sorry','村は壊れたままで、食べるものも足りなくて……。みんなで少しずつ復興しているんです'],['raz','sorry','管理する人がいなくなった迷宮へ、何度も資源を探しに来ました'],['astel','amazed','……君たちだけで、ここまで？'],['raz','yes','はい'],['astel','earnest','それは……ずいぶん無茶をしたね'],['raz','normal','誰かがやらないと、村がなくなってしまいますから']],
+  s3a:[['raz','yes','村へ来てください'],['astel','normal','それは、管理の仕事へ戻れということかな'],['raz','normal','全部を一人でやってくださいとは言いません。でも、何も言わずに逃げたままでは駄目です'],['astel','tease','厳しいなぁ'],['raz','sorry','ここまで来るの、本当に大変だったんですよ！'],['astel','fun','それは見れば分かるよ。君は、僕が思っていたよりずっと頑固らしい'],['raz','yes','帰ってくれるまで、諦めません！'],['raz','surprise','僕たちは、遊びでここまで来たんじゃありません！']],
   s3b:[['astel','serious','……待って'],['raz','surprise','え……？'],['astel','serious','なんだ……？　今、確かに魔王の気を感じた'],['raz','surprise','……っ！'],['astel','serious','間違えるはずがない'],['astel','serious','敵ながら、彼は異常なまでに強かった。僕が戦ってきた、誰よりも'],['astel','earnest','忘れるわけがないさ。……あれ以上の戦いは、もうないだろうね'],['astel','serious','ラズ。君は……何を持っている？'],['raz','sorry','怒らないでくださいね。……実は……']],
   s3c:[['astel','amazed','……！']],
   s3d:[['astel','amazed','これだ。このチカラは、まさに……！'],['raz','normal','これは魔王の証といって、魔王様が持っていたものなんです'],['raz','sorry','それが、なぜか僕に反応するようで……'],['astel','serious','…………'],['astel','fun','……面白い'],['raz','surprise','……え？'],['astel','fun','実に面白い！'],['astel','fun','まさか、もう一度このチカラを前にする日が来るとはね！'],['raz','surprise','ゆ、勇者様……？']],
@@ -4587,7 +4587,8 @@ function bossDefeated(m){ // 中ボス：階段の封印が解け、宝箱が現
   if(typeof mmBossDrop==='function')mmBossDrop(m);
   let sub=G.fixed&&!G.stairs?'撃破！　宝箱が現れた':'撃破！　階段の封印が解け、宝箱が現れた';
   if(G.floor===LAST){saveRec(true);msg('50Fの番人を倒した！（クリア '+VS.rec.clear+'回目）','r4');} // 2回目以降のクリア：称号は出ず、階段が開く
-  if(G.floor===MIDF||G.floor===LAST){ // 一区切り：村へ帰れる魔法陣
+  // 一区切り：村へ帰れる魔法陣。Ver 0.1.248：80F のボスを倒したときも（ユーザーの依頼。前は 75F に最初からあった）
+  if(G.floor===MIDF||G.floor===LAST||G.floor===PORT80){
     let best=null,bd=-1;for(let yy=y-3;yy<=y+3;yy++)for(let xx=x-3;xx<=x+3;xx++){if(!pass(xx,yy)||isStairs(xx,yy)||itemAt(xx,yy)||trapAt(xx,yy)||(xx===x&&yy===y)||G.room[I(xx,yy)]<0)continue;
       const d=cheb({x:xx,y:yy},{x,y}),sc=(d===2?10:d===3?6:d===1?2:0)-cheb({x:xx,y:yy},{x:m.x,y:m.y})*0.1;if(sc>bd){bd=sc;best={x:xx,y:yy};}}
     if(!best){const t=freeTile({noItem:true,noTrap:true});if(t)best={x:t.x,y:t.y};}
@@ -10594,7 +10595,7 @@ function enterVillage(reason){
     portal:['帰還の魔法陣で、30Fから村へ戻ってきた！','持ち帰った物は、共同管理棟の共同倉庫に預けておこう。'],
     portal3:['転移円陣で、50Fから村へ戻ってきた！','持ち帰った物は、共同管理棟の共同倉庫に預けておこう。'], // Ver 0.1.37：50階の転移円陣（初めてのときは管理棟の中へ・上の mawNow）
     portal4:['転移円陣で、100Fから村へ戻ってきた！','持ち帰った物は、共同管理棟の共同倉庫に預けておこう。'], // Ver 0.1.39
-    portal2:['玉座の大扉の前から、帰還の魔法陣で村へ戻ってきた！','持ち帰った物は、共同管理棟の共同倉庫に預けておこう。'],
+    portal2:['帰還の魔法陣で、80Fから村へ戻ってきた！','持ち帰った物は、共同管理棟の共同倉庫に預けておこう。'],
     title:['迷宮のほとりの、小さな魔物の村。'],intro:['迷宮のほとりの、小さな魔物の村。']}[reason]||[];
   msg('── 村 ──','info');for(const t of(mawNow?['転移円陣の光に包まれ、村の共同管理棟へ戻ってきた。']:M))msg(t,reason==='dead'?'bad':'info');
   try{mwuMarkReturn(reason,fromRun);}catch(e){}
