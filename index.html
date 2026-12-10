@@ -1068,7 +1068,7 @@ body.mob .menu .mx .mpor{height:130px}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const GAMEVER='Ver 0.1.248'; // タイトル画面の右下に表示（更新のたびに上げる）
+const GAMEVER='Ver 0.1.249'; // タイトル画面の右下に表示（更新のたびに上げる）
 // タイトルの版の近くに出す、更新の日付と知らせ（Ver 0.1.223・ユーザーの依頼）。版ごとに書きかえる
 // Ver 0.1.227：更新のお知らせの一覧（ユーザーの文。新しいものが上）。タイトルの「詳細を見る」で出す。版ごとに上に足す
 const GAMENEWS_LIST=[
@@ -2157,7 +2157,7 @@ function allyAtkInfo(k){const d=ALLY[k],o=[];if(!d)return o;
   if(d.gun)o.push({k:'魔導銃',r:d.gun.range+'マス（まっすぐ）'});
   if(d.magic)o.push({k:'まほう',r:(d.magicRange||7)+'マス（まっすぐ）'});
   if(d.magic2)o.push({k:'まほう',r:(d.magicRange||6)+'マス（まっすぐ）'});
-  if(d.front3)o.push({k:'攻撃',r:'前の3マス'});
+  if(d.front3)o.push({k:'攻撃',r:'前の1〜3マス'});
   else if(d.reach2)o.push({k:'攻撃',r:'2マス（まっすぐ）'});
   else if(!d.noMelee)o.push({k:'攻撃',r:'となりの1マス'});
   return o;}
@@ -3141,7 +3141,7 @@ function smhTick(){
     G.items=G.items.filter(f=>!(f.x===sp[0]&&f.y===sp[1]));
     G.chests.push({x:sp[0],y:sp[1],ri:r.idx,k:c.k,it:c.it,opened:false,dimmed:false,was:false,noDim:true,showT:now()+600});}
   // 魔法素材（素材のしくみが使えるときだけ）：その階のふつうの敵の候補から。宝箱ぜんぶを合わせて、4 分の 1 は 3 つ・半分は 5 つ
-  try{if(typeof mmOn==='function'&&mmOn()){const c=mmBossCands(G.floor+1);for(let i=0;i<set.mats&&c.length;i++)mmGive(pick(c),P);}}catch(e){}
+  try{if(typeof mmDropOK==='function'&&mmDropOK()){const c=mmBossCands(G.floor+1);for(let i=0;i<set.mats&&c.length;i++)mmGive(pick(c),P);}}catch(e){}
   computeVisible();
 }
 function freeTile(o){
@@ -5216,7 +5216,7 @@ function cerbLeap(a,foes){ // ケルベロス（Ver 2.7.7）：敵が見える�
 /* ---- アステル（Ver 0.1.13）：設定資料どおり。前の3マス（左前・前・右前）の敵1体を攻撃、30%で同じ敵にもう一度。
    ラズが敵を攻撃すると「戦いに加わる」状態になり、敵のとなりの空いたマスへ1ターンに1マスずつ回り込む（ラズから4マスまで。作戦「ついてこい」のときは2マスまで）。
    まわりに見えている敵がいなくなったら、ふつうの隊列にもどる。HP40%未満で自分のHPを40%回復（1ターン使う。回復した次のターンから5ターンは使えない） ---- */
-const ASTEL={heal:0.4,cd:5,dbl:0.3,far:4,farF:2};
+const ASTEL={heal:0.4,cd:5,dbl:0.3,far:4,farF:2,reach:3};
 function astelEngage(){for(const a of allies)if(ALLY[a.key]&&ALLY[a.key].engage&&a.hp>0&&!(a.down>0))a.eng=1;}
 function astelHeal(a){const h=Math.min(Math.round(a.maxHp*ASTEL.heal),a.maxHp-a.hp);a.hp+=h;healFx(a,h);fx([[a.x,a.y]],'rgba(255,240,170,0.55)');
   msg(a.name+'は聖なる光で自分の傷を癒した！ HPが'+h+'回復した','good');a.ahcd=ASTEL.cd+1;}
@@ -5238,6 +5238,15 @@ function astelStep(a,foes){ // 敵のとなりの空いたマスまでの道（�
       if(!pass(nx,ny)||!diagOK(x,y,dx,dy)||entityAt(nx,ny)||cheb({x:nx,y:ny},P)>far)continue;const f2=f||[dx,dy];if(goal(nx,ny))return f2;nq.push([nx,ny,f2]);}
     q=nq;}
   return null;}
+// Ver 0.1.249（ユーザーの依頼）：となりへ行けないときは、まっすぐ 2〜3 マス先の敵まで攻撃できる（8 方向。見えている敵。壁・魔法の壁で止まる。
+// とちゅうのラズ・仲間はこえる。とちゅうに敵がいれば、その敵がねらい）
+function astelReachFoe(a,foes){
+  let best=null,bd=99;
+  for(const[dx,dy]of D8){let x=a.x,y=a.y;
+    for(let k=1;k<=ASTEL.reach;k++){const nx=x+dx,ny=y+dy;if(!pass(nx,ny)||!diagOK(x,y,dx,dy))break;x=nx;y=ny;
+      const m=foes.find(f=>f.hp>0&&f.x===x&&f.y===y);
+      if(m){if(k>=2&&G.vis[I(x,y)]){const d=k*10+cheb(P,m);if(d<bd){bd=d;best=m;}}break;}}}
+  return best;}
 function astelAct(a,foes){
   if(a.eng&&!foes.some(m=>m.hp>0&&G.vis[I(m.x,m.y)]&&cheb(P,m)<=5))a.eng=0; // 戦いが終わったら隊列にもどる
   const F=astelFrontFoes(a,foes);
@@ -5245,6 +5254,8 @@ function astelAct(a,foes){
   const J=astelAdj(a,foes);if(J.length){astelLook(a,J[0]);return;} // となりの敵が前にいないときは、向きを変える（1ターン使う）
   const look=()=>{const K=astelAdj(a,foes);if(K.length)astelLook(a,K[0]);}; // 動いたあと、となりに敵がいればそちらを向く
   if(a.eng){const s=astelStep(a,foes);if(s){a.x+=s[0];a.y+=s[1];look();return;}} // ③戦いに加わっているときは回り込む
+  // Ver 0.1.249：となりへ行けないときは、まっすぐ 3 マス先までの敵を攻撃（向きを変えて）
+  {const m=astelReachFoe(a,foes);if(m){astelLook(a,m);allyAttack(a,m);if(m.hp>0&&G.mons.includes(m)&&!G.over&&chance(ASTEL.dbl))astelHit(a,m);return;}}
   if(cheb(a,P)>1){const s=stepToward(a,P.x,P.y);if(s){a.x+=s[0];a.y+=s[1];}else allySwap(a,P,false);look();} // ④ついていく
 }
 function allyAct(a){
@@ -5960,7 +5971,7 @@ function eliteAI(m){
 // 落とすもの（killMon から。ふつうの魔法素材の抽選のかわり）
 function eliteDrop(m){
   if(!m.elite||m.elDone)return;m.elDone=1;m.mmDone=1;
-  const e=eliteOf(m),mm=!isTest()&&typeof mmOn==='function'&&mmOn();
+  const e=eliteOf(m),mm=!isTest()&&typeof mmDropOK==='function'&&mmDropOK();
   if(e==='rainbow'){if(mm)mmGive(pick(MMAT_SPECIAL),m);
     if(chance(ELT.rainEpic)){const it=makeTiered(wpick([['weapon',4],['shield',4],['ring',2]]),3);dropNear(m.x,m.y,it);msg(m.name+'は'+itemName(it)+'を落とした！','gold');}
     return;}
@@ -14224,6 +14235,8 @@ function mmLocks(){try{return typeof navigator!=='undefined'&&navigator.locks&&t
 function mmEnv(){return{storage:localStorage,locks:mmLocks()};}
 // 魔法素材のことが使えるか（素材の表・素材庫の部品・ロックがある）
 function mmOn(){return!!(mmLib()&&mmCat()&&mmLocks());}
+// Ver 0.1.249（ユーザーの依頼）：魔法素材を新しく落とすのは、魔法工房が解放されたあと（管理棟のイベントを見た＝mwuOpen）だけ。それまでは、敵・ボス・強敵・超モンスターハウスの宝箱から落とさない
+function mmDropOK(){return mmOn()&&typeof mwuOpen==='function'&&mwuOpen();}
 // 敵の属性（本編の名前のまま。bolt＝雷）
 function mmElOf(d){return d.el||(d.elm?d.elm[0]:null)||(d.breath?'fire':null)||(d.poison?'poison':null);}
 function mmCands(d){const s=(MMAT_BY_SHAPE[d.shape]||[]).concat(MMAT_BY_EL[mmElOf(d)]||[]);return s.filter((x,i)=>s.indexOf(x)===i);}
@@ -14239,7 +14252,7 @@ function mmGive(id,e){
 // ふつうの敵を倒したとき（killMon から・1 体につき 1 回）
 function mmDrop(m){
   if(!m||m.mmDone||m.kind!=='mon'||!m.d||m.d.boss||m.key==='shopkeeper')return;m.mmDone=1;
-  if(isTest()||!G||G.floor<MMAT_FROM||!mmOn())return;
+  if(isTest()||!G||G.floor<MMAT_FROM||!mmDropOK())return;
   if(!chance(MMAT_RATE))return;
   const c=mmCands(m.d);if(!c.length)return;
   mmGive(pick(c),m);
@@ -14250,7 +14263,7 @@ function mmBossCands(bf){const f=bf-1,s=[];for(const k in MON){const d=MON[k];if
 function mmBossDrop(m){
   if(!m||m.mmDone)return;m.mmDone=1;
   const bf=m.key==='maouphantom'?100:BOSSFL[m.key];
-  if(!bf||bf<MMAT_BOSS_FROM||isTest()||!mmOn())return;
+  if(!bf||bf<MMAT_BOSS_FROM||isTest()||!mmDropOK())return;
   const c=mmBossCands(bf);
   for(let i=0;i<MMAT_BOSS_N;i++)mmGive(chance(MMAT_SPECIAL_RATE)||!c.length?pick(MMAT_SPECIAL):pick(c),m);
 }
