@@ -1068,7 +1068,7 @@ body.mob .menu .mx .mpor{height:130px}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const GAMEVER='Ver 0.1.246'; // タイトル画面の右下に表示（更新のたびに上げる）
+const GAMEVER='Ver 0.1.247'; // タイトル画面の右下に表示（更新のたびに上げる）
 // タイトルの版の近くに出す、更新の日付と知らせ（Ver 0.1.223・ユーザーの依頼）。版ごとに書きかえる
 // Ver 0.1.227：更新のお知らせの一覧（ユーザーの文。新しいものが上）。タイトルの「詳細を見る」で出す。版ごとに上に足す
 const GAMENEWS_LIST=[
@@ -2042,7 +2042,8 @@ MON.sevran.hp=1200;
 MON.stardragon.hp=1600;
 // Ver 0.1.69：100F の2回目から、アステルが仲間にいるときのボス「魔王の幻影」（ユーザーの依頼）。強さは、強さの調整のあとのアステル（shadowking）のHP・攻撃の1.3倍（ユーザー決定）。防御・動き方（ai shadow）は同じ。
 //   「勇者の本気」（HP半分でアステルのセリフ）は使わない。仮の絵＝アステルの前の絵を黒い影に（gfx/sprites_dir.js。あとでユーザーが絵を用意）
-MON.maouphantom=Object.assign({},MON.shadowking,{name:'魔王の幻影',shape:'maouphantom',C:'#1a1028',hp:Math.round(MON.shadowking.hp*1.3),atk:Math.round(MON.shadowking.atk*1.3),wake:'',death:'',noAwake2:true});
+MON.maouphantom=Object.assign({},MON.shadowking,{name:'魔王の幻影',shape:'maouphantom',C:'#1a1028',hp:Math.round(MON.shadowking.hp*1.3),atk:Math.round(MON.shadowking.atk*1.3),wake:'',death:''});
+// Ver 0.1.247：魔王の幻影も HP が半分を切ると「本気」になる（ユーザーの決定。前は noAwake2 で本気にならなかった）
 // Ver 0.1.152：100F のアステルの HP は、3000 より少なければ 3000（ユーザー指定）。魔王の幻影（3640）は変えないので、幻影を作ったあとに変える
 if(MON.shadowking.hp<3000)MON.shadowking.hp=3000;
 // Ver 0.1.246：ボスの HP（ユーザー指定 2026-12-09。攻撃力は変えない）。60F イグニス 2500・70F ミラージュ 2900・80F フロスティア 3600・90F ヴォルガ 4500・100F アステルと魔王の幻影 5000
@@ -5026,6 +5027,23 @@ function astelSlash(m,d){
     else if(!(c.guardT>0)&&chance(SLASH.conf)){c.conf=Math.max(c.conf||0,n);popText(c,'混乱','#e0a0ff');msg(c.name+'は混乱した','bad');}
   }
 }
+/* Ver 0.1.247：アステル（魔王の幻影も）の「解放」（ユーザーの決定 2026-12-10）。本気になったあとだけ、10% で使う。
+   ラズと仲間全員（気絶していない・離れていても）の HP を、最大 HP の 10%（端数は切り捨て・最低 1）にする。
+   すでに 10% 以下の人は、今の HP の半分（端数は切り捨て・最低 1）にする。この技だけでは倒れない。守り・盾・魔王化などで減らさない。
+   光と音は、白い光・効果音 holy（Claude が決めた・仮） */
+const KAIHO={p:0.1,pct:0.1};
+function astelKaiho(m){
+  msg(m.name+'の「解放」！','bad');sfx('holy');shakeA=Math.max(shakeA,12);G.flash={t0:now(),c:'255,250,230',d:700};
+  {const[cx,cy]=ctr(m);burst(cx,cy,60,'#fff6d0',90,1.4,-4,true);}
+  for(const c of[P,...allies]){
+    if(!(c.hp>0)||c.down>0)continue;
+    const cap=Math.max(1,Math.floor(c.maxHp*KAIHO.pct)),to=c.hp<=c.maxHp*KAIHO.pct?Math.max(1,Math.floor(c.hp/2)):cap,dm=c.hp-to;
+    if(dm<=0){msg(nameOf(c)+'のHPは '+c.hp+' のまま','bad');continue;}
+    c.hp=to;hurtFx(c,dm);msg(nameOf(c)+'のHPが '+to+' になった（'+dm+'のダメージ）','bad');
+    if(c===P)mpGain(1);else skGain(c,1);
+    if(typeof hitWake==='function')hitWake(c,dm);
+  }
+}
 function bossAI(m){
   const t=pickTarget(m);const ok=!m.spJust;m.spJust=0; // Ver 0.1.73：技の「何ターンごと」はやめて、確率だけ。ただし技を使った次のターンは、技を使わない（2ターン続けて技を出さない）
   if(m.charge&&!m.sealed){stormStrike(m);return true;}
@@ -5053,10 +5071,15 @@ function bossAI(m){
       if(cheb({x,y},t)===1){fx(linePath(m,{x,y}),'rgba(255,240,140,0.6)');m.x=x;m.y=y;m.fdir=[sx,sy];if(sx)m.face=sx;msg(m.name+'の「雷光の突進」！','bad');monAttack(m,t);return true;}}
     return false;}
   if(m.d.ai==='shadow'){
-    if(!m.awake2&&!m.d.noAwake2&&m.hp<m.maxHp*0.5){m.awake2=1;m.atk=Math.round(m.atk*1.25);if(m.atk0)m.atk0=Math.round(m.atk0*1.25);cutin('shadowking','勇者の本気','HPが半分を切った！ …アステルの目つきが変わった','#b060ff',{t0:now()+200,dur:1900});
+    if(!m.awake2&&!m.d.noAwake2&&m.hp<m.maxHp*0.5){m.awake2=1;m.atk=Math.round(m.atk*1.25);if(m.atk0)m.atk0=Math.round(m.atk0*1.25);
+      // Ver 0.1.247：魔王の幻影も本気になる（技の名前は「本気」だけ。アステルのセリフは出さない）
+      if(m.key==='maouphantom'){cutin('maouphantom','本気','HPが半分を切った！','#b060ff',{t0:now()+200,dur:1900});msg(m.name+'が本気になった！ 攻撃力が1.25倍になった（倒れたのではない。ここからが本番だ）','bad');}
+      else{cutin('shadowking','勇者の本気','HPが半分を切った！ …アステルの目つきが変わった','#b060ff',{t0:now()+200,dur:1900});
       // Ver 0.1.246：勇者の本気で HP は回復しない（ユーザーの決定）
-      msg('アステル「……しかたないな。少しだけ、本気を出そうか」','bad');msg('アステルが本気になった！ 攻撃力が1.25倍になった（倒れたのではない。ここからが本番だ）','bad');
+      msg('アステル「……しかたないな。少しだけ、本気を出そうか」','bad');msg('アステルが本気になった！ 攻撃力が1.25倍になった（倒れたのではない。ここからが本番だ）','bad');}
       G.flash={t0:now(),c:'110,30,170',d:800};sfx('maou');shakeA=Math.max(shakeA,12);return true;}
+    // Ver 0.1.247：解放（本気のあとだけ・10%）。ラズと仲間全員
+    if(ok&&m.awake2&&chance(KAIHO.p)){astelKaiho(m);m.spJust=1;return true;}
     // Ver 0.1.246：スラッシュ（20%）。向いた方向にまっすぐ 10 マス
     {const dx=t.x-m.x,dy=t.y-m.y;if(ok&&(dx||dy)&&(dx===0||dy===0||Math.abs(dx)===Math.abs(dy))&&cheb(m,t)<=SLASH.len&&sees(m,t,2)&&chance(SLASH.p)){astelSlash(m,[Math.sign(dx),Math.sign(dy)]);m.spJust=1;return true;}}
     if(ok&&cheb(m,t)<=2&&chance(.4)){shadowWave(m);m.spJust=1;return true;}
@@ -10583,7 +10606,8 @@ function enterVillage(reason){
   setSong(V&&V.inside==='kanri'?SONG_KANRI:3);bgmStart();render(); // Ver 0.1.54：管理棟の中から始まるときは管理棟の曲
   setTimeout(()=>{if(MODE==='village'&&!MS.length)homeEvents();},sevGriggPending()||mawNow?150:reason==='title'||reason==='intro'?600:900);
 }
-function scInfo(){return G&&G.start>1?SHORTCUT.find(c=>c.f===G.start)||null:null;} // 近道で始めた冒険の情報
+function scInfo(){return G&&G.start>1?SHORTCUT.find(c=>c.f===G.start)||(G.start===50?SHORTCUT.find(c=>c.f===51):null)||null:null;}
+// 近道で始めた冒険の情報。Ver 0.1.247：前の版で 50F から始めた冒険（とちゅうの保存）は、51F の近道と同じ数で続ける
 function startRun(startF){
   if(EVP)evPreviewEnd(true); // Ver 0.1.100
   const sc=SHORTCUT.find(c=>c.f===startF);if(sc){if(!scOK(sc))return;if((P.shard||0)<sc.cost)return;P.shard-=sc.cost;}
@@ -10757,12 +10781,14 @@ function testChest(sel){ // テスト用の隠し宝箱（Ver 2.5.3）：無限�
   if(sel){const m=MS[MS.length-1];m.sel=Math.max(0,Math.min(sel,items.length-1));drawMenu();}}
 function vSay(name,text,extra){openMenu({title:name||'…',text,items:(extra||[]).concat([{label:'閉じる',action:()=>{closeAll();render();}}])});}
 /* ---- 近道（Ver 2.2.0）：30Fの番人を一度倒すと、11F・21F・31Fから始められる（魔晶のかけらを使う。レベルも始める階に合わせる） ---- */
-const SHORTCUT=[{f:11,lv:10,alv:5,cost:1},{f:21,lv:20,alv:15,cost:2},{f:31,lv:30,alv:25,cost:3},{f:41,lv:40,alv:35,cost:4,c50:true},{f:50,lv:50,alv:45,cost:5,p50:true},{f:51,lv:50,alv:45,cost:5,tc:true}]; // tc＝真のクリアのあと（Ver 2.7.0） // lv=自分 alv=仲間（Ver 2.4.5）。Ver 0.1.88：41F（50F を1回クリアのあと・魔晶4個）を足し、51F は魔晶5個に（ユーザーの決定）
+const SHORTCUT=[{f:11,lv:10,alv:5,cost:1},{f:21,lv:20,alv:15,cost:2},{f:31,lv:30,alv:25,cost:3},{f:41,lv:40,alv:35,cost:4,c50:true},{f:51,lv:50,alv:45,cost:5,tc:true,p50:true}]; // tc＝真のクリアのあと（Ver 2.7.0） // lv=自分 alv=仲間（Ver 2.4.5）。Ver 0.1.88：41F（50F を1回クリアのあと・魔晶4個）を足し、51F は魔晶5個に（ユーザーの決定）
 /* Ver 0.1.244（ユーザーの依頼 2026-12-09）：50F から始める近道（魔晶 5 個）。50F を 1 回クリアしたあと、もう一度 50F を通って先（51F）へ進んだことがあると使える（p50）。
    「通った」の見分け：いちばん深く進んだ階の記録（VS.rec.deep）が 51F 以上（51F へは、50F をクリアしたあとの冒険でしか進めない）。新しい記録の欄は足していない。
-   始めるレベル（ラズ 50・仲間 45）は 51F の近道と同じ数（仮）。50F は 2 回目からの形（ボスはいない・階段と帰還の魔法陣がある） */
+   始めるレベル（ラズ 50・仲間 45）は 51F の近道と同じ数（仮）。50F は 2 回目からの形（ボスはいない・階段と帰還の魔法陣がある）
+   Ver 0.1.247（ユーザーの依頼 2026-12-10「50F の近道は 51F の間違い」）：50F から入る近道はなくした。同じ条件（p50）で 51F から入れる。
+   51F の近道は、真のクリアのあと（tc）か、この条件（p50）のどちらかで使える */
 function pass50OK(){return clear50OK()&&((VS&&VS.rec&&VS.rec.deep)||0)>=51;}
-function scOK(c){return(!c.tc||tclearOK())&&(!c.c50||clear50OK())&&(!c.p50||pass50OK());} // その近道が使えるか
+function scOK(c){if(c.tc&&c.p50)return tclearOK()||pass50OK();return(!c.tc||tclearOK())&&(!c.c50||clear50OK())&&(!c.p50||pass50OK());} // その近道が使えるか
 function clear50OK(){return!!(VS&&VS.rec&&(VS.rec.clear||0)>=1);} // 50F を1回以上クリアした
 function tclearOK(){return!!(VS&&VS.rec&&(VS.rec.tclear||0)>=1);}
 function shortcutOK(){return!!(VS&&(VS.rec.b30||(VS.rec.clear||0)>=1||dk('sevran')>0));}
@@ -11004,7 +11030,7 @@ function dexList(cat,sel){
   openMenu({title:'図鑑：'+DEXCAT.find(c=>c[0]===cat)[1]+'（'+x+' / '+y+'）',items,lr:null});
   if(sel){const m=MS[MS.length-1];m.sel=Math.max(0,Math.min(sel,items.length-1));drawMenu();}
 }
-function monNotes(d){const o=[];if(d.elite)o.push(d.elite==='rainbow'?'見つかると逃げ、5ターンで消える。どの攻撃も1ダメージ。状態異常・杖が効かない':d.elite==='tyrant'?'ときどき2回つづけて攻撃する':d.elite==='sorcerer'?'離れて雷・眠りの魔法。近づくと瞬間移動で離れる':d.elite==='guard'?'まわり1マスに'+ELEM[d.gel].nm+'の攻撃（3ターンに1回）'+(d.reflect?'・攻撃の一部をはね返す':''):'見つけると追ってくる','深層の強敵（強さは出た階で変わる）');if(d.breath)o.push(d.el==='ice'?'凍てつく息を吐く（凍え）':'炎を吐く（火傷）');if(d.caster&&d.el)o.push(ELEM[d.el].nm+'の魔法（'+ELEM[d.el].st+'）');if(d.elm)o.push('攻撃がときどき'+ELEM[d.elm[0]].nm+'属性になる（'+ELEM[d.elm[0]].st+'）');if(d.area)o.push('広範囲の「'+d.area.nm+'」（'+ELEM[d.area.el].st+'）');if(d.boss)o.push('部屋から逃げると傷を癒やす');if(d.drain)o.push('HPを吸い取る');if(d.summon)o.push('仲間を呼ぶ');if(d.speed===2)o.push('動きが速い');if(d.move==='room')o.push('部屋から出ない');if(d.ai==='bfly')o.push('1マス飛び越えて攻撃','紫の霧で眠らせる','回復する');if(d.ai==='frost')o.push('絶対零度（まわり4マス・凍って動けない）','HPが減ると氷の鎧');if(d.ai==='storm')o.push('落雷（光ったマスに次のターン落ちる）','雷光の突進');if(d.ai==='shadow')o.push('前方3方向の攻撃',(d.shape==='maouphantom'?'闇の波動':'聖なる波動')+'（魔王の力を奪う）','スラッシュ（まっすぐ10マス・今のHPの半分・混乱）');if(d.ai==='shadow'&&!d.noAwake2)o.push('HPが減ると本気を出す');if(d.ai==='ignis')o.push('業火（まわり3マス＋火傷）');if(d.ai==='mirage')o.push('攻撃をはね返すことがある','幻影を呼び出す','鏡の中を移動する');if(d.ai==='cerb')o.push('前方3方向に噛みつく','たまに3回攻撃','月賦ブレス（まっすぐ10マス＋毒）');if(NOSLEEP.includes(d.shape)||d.nosleep)o.push('眠らない');if(d.shape==='bat'||d.shape==='wisp'||d.shape==='ghost'||d.shape==='eye')o.push('空を飛ぶ');return o.length?'特徴：'+o.join('・'):'';}
+function monNotes(d){const o=[];if(d.elite)o.push(d.elite==='rainbow'?'見つかると逃げ、5ターンで消える。どの攻撃も1ダメージ。状態異常・杖が効かない':d.elite==='tyrant'?'ときどき2回つづけて攻撃する':d.elite==='sorcerer'?'離れて雷・眠りの魔法。近づくと瞬間移動で離れる':d.elite==='guard'?'まわり1マスに'+ELEM[d.gel].nm+'の攻撃（3ターンに1回）'+(d.reflect?'・攻撃の一部をはね返す':''):'見つけると追ってくる','深層の強敵（強さは出た階で変わる）');if(d.breath)o.push(d.el==='ice'?'凍てつく息を吐く（凍え）':'炎を吐く（火傷）');if(d.caster&&d.el)o.push(ELEM[d.el].nm+'の魔法（'+ELEM[d.el].st+'）');if(d.elm)o.push('攻撃がときどき'+ELEM[d.elm[0]].nm+'属性になる（'+ELEM[d.elm[0]].st+'）');if(d.area)o.push('広範囲の「'+d.area.nm+'」（'+ELEM[d.area.el].st+'）');if(d.boss)o.push('部屋から逃げると傷を癒やす');if(d.drain)o.push('HPを吸い取る');if(d.summon)o.push('仲間を呼ぶ');if(d.speed===2)o.push('動きが速い');if(d.move==='room')o.push('部屋から出ない');if(d.ai==='bfly')o.push('1マス飛び越えて攻撃','紫の霧で眠らせる','回復する');if(d.ai==='frost')o.push('絶対零度（まわり4マス・凍って動けない）','HPが減ると氷の鎧');if(d.ai==='storm')o.push('落雷（光ったマスに次のターン落ちる）','雷光の突進');if(d.ai==='shadow')o.push('前方3方向の攻撃',(d.shape==='maouphantom'?'闇の波動':'聖なる波動')+'（魔王の力を奪う）','スラッシュ（まっすぐ10マス・今のHPの半分・混乱）');if(d.ai==='shadow'&&!d.noAwake2)o.push('HPが減ると本気を出す','本気のあとは解放（みんなのHPを最大HPの10%に）');if(d.ai==='ignis')o.push('業火（まわり3マス＋火傷）');if(d.ai==='mirage')o.push('攻撃をはね返すことがある','幻影を呼び出す','鏡の中を移動する');if(d.ai==='cerb')o.push('前方3方向に噛みつく','たまに3回攻撃','月賦ブレス（まっすぐ10マス＋毒）');if(NOSLEEP.includes(d.shape)||d.nosleep)o.push('眠らない');if(d.shape==='bat'||d.shape==='wisp'||d.shape==='ghost'||d.shape==='eye')o.push('空を飛ぶ');return o.length?'特徴：'+o.join('・'):'';}
 /* ---- 鍛冶屋（合成の袋と同じ合成を、ゴールドで） ---- */
 function smithCost(si,mat){return 1000+200*Math.max(0,mat?mat.plus:0);} // Ver 2.7.0：素材の＋1ごとに200G
 function smithMenu(){
