@@ -1068,7 +1068,7 @@ body.mob .menu .mx .mpor{height:130px}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const GAMEVER='Ver 0.1.250'; // タイトル画面の右下に表示（更新のたびに上げる）
+const GAMEVER='Ver 0.1.251'; // タイトル画面の右下に表示（更新のたびに上げる）
 // タイトルの版の近くに出す、更新の日付と知らせ（Ver 0.1.223・ユーザーの依頼）。版ごとに書きかえる
 // Ver 0.1.227：更新のお知らせの一覧（ユーザーの文。新しいものが上）。タイトルの「詳細を見る」で出す。版ごとに上に足す
 const GAMENEWS_LIST=[
@@ -5909,10 +5909,20 @@ function pashonMini(m){
    七色の幻獣：ふだんは自分の部屋から動かない。見つかる（ラズたちから見える）と逃げ、見つかってから 5 ターンで消える。どの攻撃も 1 ダメージ（HP 5）。
      状態異常・杖の効果は効かない。攻撃はしない。落とすもの：珍しい触媒は必ず・エピックの装備 1/3。
    深淵の暴君：ときどき 2 回つづけて攻撃。深淵の呪術師：離れて雷・眠りの魔法。となりに来られると瞬間移動で離れる。
-   守護獣：ゆっくり・自分の部屋を守る。3 ターンに 1 回、まわり 1 マスに属性の攻撃。狩人：1 ターンに 2 回動き、見つけると追ってくる。
-   落とすもの：魔法素材は必ず（その階のふつうの敵の候補から）・珍しい触媒は暴君と呪術師 40%・守護獣と狩人 25%。
+   守護獣：ゆっくり・自分の部屋を守る。狩人：1 ターンに 2 回動き、見つけると追ってくる。
+   （Ver 0.1.251 で、技と落とすものを変えた。下の ELT の説明）
    確率・技の名前・消えるときの文は仮（ELT） */
-const ELT={tyrant2:0.25,sorcWarp:0.6,sorcCast:0.6,guardCd:3,guardMul:1.0,reflect:0.2,rainT:5,rainEpic:1/3,cat:{tyrant:0.4,sorcerer:0.4,guard:0.25,hunt:0.25}};
+/* Ver 0.1.251（ユーザーの決定 2026-12-12）：強敵を、ほかの敵とちがう手ごわさに（全員に届く技）。「◯ターンに 1 回」ではなく確率で使う。技の名前はユーザーが OK
+   暴君：HP が半分を切ると 1 回だけ「暴君の怒り」（攻撃力 rageMul 倍）。そのあと、となりに誰かいれば sweepP で「薙ぎ払い」（まわり 1 マスの全員・かばえない）
+   呪術師：waveP で力をため、次のターンに「呪縛の波動」（見えている全員に魔法×waveMul・waveConf で混乱 2 ターン）
+   守護獣：まわり bigR マスに誰かいれば bigP で力をため、次のターンに「◯の大衝撃」（まわり bigR マスの全員に攻撃力×bigMul・bigRate で属性の状態異常）。前の「まわり 1 マスの衝撃」は、これに入れかえた
+   狩人：shadowP で「影渡り」（HP の割合がいちばん低い人のとなりへ瞬間移動して攻撃。かばうをすり抜ける）
+   ためる技は、ためている間に封印されると消える。撃った次の番は、新しくためない
+   落とすもの（七色の幻獣のほか）：1 つ必ず。drop＝魔法素材 50%・武器防具 30%・アイテム 20%。武器防具は eqRar＝レア 60%・エピック 38%・レジェンド 2%。アイテムはエピック
+   魔法工房が開く前（魔法素材を落とさない間）と、テスト用の冒険は、武器防具とアイテムだけで分ける（仮） */
+const ELT={tyrant2:0.25,sorcWarp:0.6,sorcCast:0.6,reflect:0.2,rainT:5,rainEpic:1/3,cat:{tyrant:0.4,sorcerer:0.4,guard:0.25,hunt:0.25},
+  rageAt:0.5,rageMul:1.3,sweepP:0.3,sweepMul:1.0,waveP:0.2,waveMul:0.5,waveConf:0.3,waveT:2,waveR:8,bigP:0.25,bigR:3,bigMul:1.2,bigRate:0.4,shadowP:0.3,shadowR:8,
+  drop:[['mat',50],['equip',30],['item',20]],eqRar:[[1,60],[3,38],[4,2]]};
 function eliteOf(m){return m&&m.d&&m.d.elite||null;}
 function isRainbow(m){return eliteOf(m)==='rainbow';}
 // 強敵を作る（その階の強さにする）
@@ -5951,12 +5961,25 @@ function eliteAI(m){
       if(best){m.x+=best[0];m.y+=best[1];if(best[0])m.face=best[0];}}
     else if(chance(.3)){const home=m.home!==undefined?m.home:(m.home=roomOf(m.x,m.y)),ds=shuffle(D8.slice());for(const[dx,dy]of ds)if(canStep(m,dx,dy)&&roomOf(m.x+dx,m.y+dy)===home){m.x+=dx;m.y+=dy;if(dx)m.face=dx;break;}}
     return true;}
+  // ためた技を撃つ（ためている間に封印されたら消える）
+  if(m.eCharge){const k=m.eCharge;m.eCharge=0;
+    if(m.sealed){msg(m.name+'のためた力が、封印でかき消された','good');popText(m,'封印','#c8a0ff');}
+    else{m.eJust=1;if(k==='wave')eliteWave(m);else{const A={el:m.d.gel,r:ELT.bigR,mul:ELT.bigMul,rate:ELT.bigRate,nm:ELEM[m.d.gel].nm+'の大衝撃'},hit=partyNear(m,A.r).length;elemArea(m,A);if(!hit&&!G.over)msg('しかし、誰にも当たらなかった','good');}
+      return true;}}
+  const just=m.eJust;m.eJust=0;
   if(!t||m.sealed&&e!=='tyrant')return false;
   const adj=cheb(m,t)===1&&diagOK(m.x,m.y,t.x-m.x,t.y-m.y);
-  if(e==='tyrant'){if(adj&&chance(ELT.tyrant2)){m.fdir=[Math.sign(t.x-m.x),Math.sign(t.y-m.y)];if(t.x!==m.x)m.face=Math.sign(t.x-m.x);msg(m.name+'の連続攻撃！','bad');monAttack(m,t);if(!G.over&&t.hp>0&&!(t.down>0))monAttack(m,t);return true;}return false;}
+  if(e==='tyrant'){
+    if(!m.sealed&&!m.rage&&m.hp<=m.maxHp*ELT.rageAt){m.rage=1;m.atk=Math.round(m.atk*ELT.rageMul);msg(m.name+'の「暴君の怒り」！ 攻撃力が上がった','bad');popText(m,'怒り','#ff6a6a');{const[cx,cy]=ctr(m);burst(cx,cy,30,'#ff5050',44,1.0,-8,true);}shakeA=Math.max(shakeA,6);sfx('mc_dark');}
+    if(!m.sealed&&m.rage&&partyNear(m,1).length&&chance(ELT.sweepP)){msg(m.name+'の「薙ぎ払い」！','bad');shakeA=Math.max(shakeA,7);
+      {const cells=[];for(const[dx,dy]of D8)if(pass(m.x+dx,m.y+dy))cells.push([m.x+dx,m.y+dy]);fx(cells,'rgba(255,90,90,0.5)');}
+      for(const c of partyNear(m,1)){eliteHit(m,c,ELT.sweepMul,'薙ぎ払いが当たった！');if(G.over)return true;}
+      return true;}
+    if(adj&&chance(ELT.tyrant2)){m.fdir=[Math.sign(t.x-m.x),Math.sign(t.y-m.y)];if(t.x!==m.x)m.face=Math.sign(t.x-m.x);msg(m.name+'の連続攻撃！','bad');monAttack(m,t);if(!G.over&&t.hp>0&&!(t.down>0))monAttack(m,t);return true;}return false;}
   if(e==='sorcerer'){
     if(cheb(m,t)<=1&&chance(ELT.sorcWarp)){const r=roomOf(m.x,m.y);let sp=null;for(let k=0;k<40&&!sp;k++){const x=m.x+rr(-5,5),y=m.y+rr(-5,5);if(pass(x,y)&&!entityAt(x,y)&&!isStairs(x,y)&&cheb({x,y},t)>=3&&(r<0||roomOf(x,y)===r))sp={x,y};}
       if(sp){warpFx(m);m.x=sp.x;m.y=sp.y;m.rx=undefined;warpFx(m);sfx('warp');msg(m.name+'は瞬間移動で離れた','bad');return true;}}
+    if(!just&&eliteSeen(m).length&&chance(ELT.waveP)){m.eCharge='wave';msg(m.name+'が呪いの力をためている…','bad');popText(m,'力をためている','#e0a0ff');{const[cx,cy]=ctr(m);burst(cx,cy,26,'#e0a0ff',40,0.9,-10,true);}sfx('mcircle');return true;}
     if(cheb(m,t)>=2&&lined(m,t,6)&&chance(ELT.sorcCast)){const mg=m.mag||m.atk;
       if(chance(.5)){fireAt(m,t,mg,m.name+'の雷の魔法！','bolt');return true;}
       fireAt(m,t,Math.round(mg*0.7),m.name+'の眠りの魔法！');if(G.over||!(t.hp>0)||t.down>0)return true;
@@ -5965,9 +5988,40 @@ function eliteAI(m){
       return true;}
     return false;}
   if(e==='guard'){
-    if(partyNear(m,1).length&&G.turn-(m.gT||-99)>=ELT.guardCd){m.gT=G.turn;elemArea(m,{el:m.d.gel,r:1,mul:ELT.guardMul,nm:ELEM[m.d.gel].nm+'の衝撃'});return true;}
+    if(!just&&partyNear(m,ELT.bigR).length&&chance(ELT.bigP)){m.eCharge='big';const col=ELEM[m.d.gel].col;msg(m.name+'が力をためている…','bad');popText(m,'力をためている',col);{const[cx,cy]=ctr(m);burst(cx,cy,26,col,40,0.9,-10,true);}sfx('mcircle');return true;}
     return false;}
+  if(e==='hunt'){
+    if(!chance(ELT.shadowP))return false;
+    const v=[P,...allies].filter(c=>c.hp>0&&!(c.down>0)&&cheb(m,c)<=ELT.shadowR).sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp)[0];if(!v)return false;
+    let sp=cheb(m,v)===1&&diagOK(m.x,m.y,v.x-m.x,v.y-m.y)?{x:m.x,y:m.y}:null;
+    if(!sp){const c=shuffle(D8.slice()).map(([dx,dy])=>({x:v.x+dx,y:v.y+dy})).filter(q=>pass(q.x,q.y)&&!entityAt(q.x,q.y)&&diagOK(q.x,q.y,v.x-q.x,v.y-q.y));sp=c[0]||null;}
+    if(!sp)return false;
+    msg(m.name+'の「影渡り」！','bad');
+    if(sp.x!==m.x||sp.y!==m.y){warpFx(m);m.x=sp.x;m.y=sp.y;m.rx=undefined;warpFx(m);sfx('warp');}
+    m.fdir=[Math.sign(v.x-m.x),Math.sign(v.y-m.y)];if(v.x!==m.x)m.face=Math.sign(v.x-m.x);
+    popText(v,'すり抜け','#ffd24a');eliteHit(m,v,1,m.name+'が、かばうをすり抜けて攻撃！');return true;}
   return false;}
+// 強敵から見えている人（まっすぐ結んだ間に壁がない・waveR マスまで）
+function eliteSeen(m){return[P,...allies].filter(c=>c.hp>0&&!(c.down>0)&&cheb(m,c)<=ELT.waveR&&eliteLos(m,c));}
+function eliteLos(a,b){const n=Math.max(Math.abs(b.x-a.x),Math.abs(b.y-a.y));for(let i=1;i<n;i++){const x=Math.round(a.x+(b.x-a.x)*i/n),y=Math.round(a.y+(b.y-a.y)*i/n);if(!pass(x,y))return false;}return true;}
+// 呪術師の「呪縛の波動」：見えている全員に魔法のダメージと、混乱
+function eliteWave(m){
+  msg(m.name+'の「呪縛の波動」！','bad');shakeA=Math.max(shakeA,8);sfx('mc_dark');{const[cx,cy]=ctr(m);burst(cx,cy,50,'#c080ff',80,1.2,-4,true);}
+  const L=eliteSeen(m);if(!L.length){msg('しかし、誰にも当たらなかった','good');return;}
+  const mg=m.mag||m.atk;
+  for(const c of L){fx([[c.x,c.y]],'rgba(200,130,255,0.6)');let d=Math.max(1,Math.round(mg*ELT.waveMul*(0.85+Math.random()*0.3)));
+    if(c===P&&shieldIs('lshield'))d=Math.ceil(d/2);if(c===P&&maouActive())d=Math.ceil(d*MAOU.guard);if(c===P)mpGain(1);
+    msg('呪縛の波動が '+nameOf(c)+'に'+d+'のダメージ','bad');if(c===P)sfx('hurt');damageEnt(c,d,m,'呪縛の波動');if(G.over)return;
+    if(!(c.hp>0)||c.down>0)continue;
+    if(c===P){if(statusImmune()||ringIs('rsleep'))msg('しかし混乱を防いだ','good');else if(gWard('混乱')){}else if(chance(ELT.waveConf)){P.conf=Math.max(P.conf||0,ELT.waveT);popText(P,'混乱','#e0a0ff');msg('混乱してしまった！（'+ELT.waveT+'ターン）','bad');}}
+    else if(!(c.guardT>0)&&chance(ELT.waveConf)){c.conf=Math.max(c.conf||0,ELT.waveT);popText(c,'混乱','#e0a0ff');msg(c.name+'は混乱した','bad');}}}
+// かばえない攻撃を 1 人に（薙ぎ払い・影渡り）。ふつうの攻撃（monAttack）と同じ計算で、ボルンたちの「かばう」だけ通さない
+function eliteHit(m,c,mul,lab){
+  animAtk(m,c);const base=m.atk*mul*(m.aupT>0?(m.aup||1):1)*(0.85+Math.random()*0.3);
+  const mg=n=>{if(typeof mbGuard==='function')n=mbGuard(c,n,m);if(typeof mnGuard==='function')n=mnGuard(c,n,m);return n;};
+  fx([[c.x,c.y]],'rgba(255,60,60,0.5)');
+  if(c===P){const dmg=mg(Math.max(1,Math.round(base*16/(16+pdef())*(maouActive()?MAOU.guard:1))));msg(lab+' '+dmg+'のダメージを受けた','bad');sfx('hurt');damagePlayer(dmg,m.name);if(!G.over)mpGain(1);}
+  else{const bm=bondMul(),dmg=mg(Math.max(1,Math.round(base*16/(16+allyDef(c)*2*bm)/bm)));msg(lab+' '+c.name+'に'+dmg+'のダメージ','bad');dmgAlly(c,dmg);}}
 // 落とすもの（killMon から。ふつうの魔法素材の抽選のかわり）
 function eliteDrop(m){
   if(!m.elite||m.elDone)return;m.elDone=1;m.mmDone=1;
@@ -5975,9 +6029,16 @@ function eliteDrop(m){
   if(e==='rainbow'){if(mm)mmGive(pick(MMAT_SPECIAL),m);
     if(chance(ELT.rainEpic)){const it=makeTiered(wpick([['weapon',4],['shield',4],['ring',2]]),3);dropNear(m.x,m.y,it);msg(m.name+'は'+itemName(it)+'を落とした！','gold');}
     return;}
-  if(!mm)return;
-  const c=mmBossCands(G.floor+1);if(c.length)mmGive(pick(c),m);
-  if(chance(ELT.cat[e]||0))mmGive(pick(MMAT_SPECIAL),m);}
+  // Ver 0.1.251：1 つ必ず落とす（魔法素材 50%・武器防具 30%・アイテム 20%）。魔法素材を落とさない間は、武器防具とアイテムだけで分ける
+  const k=wpick(mm?ELT.drop:ELT.drop.filter(x=>x[0]!=='mat'));
+  if(k==='mat'){const c=mmBossCands(G.floor+1);if(c.length)mmGive(pick(c),m);if(!c.length||chance(ELT.cat[e]||0))mmGive(pick(MMAT_SPECIAL),m);return;}
+  let it;
+  if(k==='equip'){const cat=wpick([['weapon',4],['shield',4],['ring',2]]),r=wpick(ELT.eqRar);
+    if(r===4){let L=legendsOf(cat);if(!L.length)L=legendsOf();it=createItem(pick(L));}else it=makeTiered(cat,r);}
+  else it=createItem(pick(eliteEpicItems()));
+  dropNear(m.x,m.y,it);msg(m.name+'は'+itemName(it)+'を落とした！','gold');}
+// エピックのアイテム（装備ではない品）
+function eliteEpicItems(){return Object.keys(ITEMS).filter(k=>ITEMS[k].rar===3&&!RARCAT[ITEMS[k].cat]&&ITEMS[k].cat!=='test');}
 </script>
 <script>
 'use strict';
@@ -11054,7 +11115,7 @@ function dexList(cat,sel){
   openMenu({title:'図鑑：'+DEXCAT.find(c=>c[0]===cat)[1]+'（'+x+' / '+y+'）',items,lr:null});
   if(sel){const m=MS[MS.length-1];m.sel=Math.max(0,Math.min(sel,items.length-1));drawMenu();}
 }
-function monNotes(d){const o=[];if(d.elite)o.push(d.elite==='rainbow'?'見つかると逃げ、5ターンで消える。どの攻撃も1ダメージ。状態異常・杖が効かない':d.elite==='tyrant'?'ときどき2回つづけて攻撃する':d.elite==='sorcerer'?'離れて雷・眠りの魔法。近づくと瞬間移動で離れる':d.elite==='guard'?'まわり1マスに'+ELEM[d.gel].nm+'の攻撃（3ターンに1回）'+(d.reflect?'・攻撃の一部をはね返す':''):'見つけると追ってくる','深層の強敵（強さは出た階で変わる）');if(d.breath)o.push(d.el==='ice'?'凍てつく息を吐く（凍え）':'炎を吐く（火傷）');if(d.caster&&d.el)o.push(ELEM[d.el].nm+'の魔法（'+ELEM[d.el].st+'）');if(d.elm)o.push('攻撃がときどき'+ELEM[d.elm[0]].nm+'属性になる（'+ELEM[d.elm[0]].st+'）');if(d.area)o.push('広範囲の「'+d.area.nm+'」（'+ELEM[d.area.el].st+'）');if(d.boss)o.push('部屋から逃げると傷を癒やす');if(d.drain)o.push('HPを吸い取る');if(d.summon)o.push('仲間を呼ぶ');if(d.speed===2)o.push('動きが速い');if(d.move==='room')o.push('部屋から出ない');if(d.ai==='bfly')o.push('1マス飛び越えて攻撃','紫の霧で眠らせる','回復する');if(d.ai==='frost')o.push('絶対零度（まわり4マス・凍って動けない）','HPが減ると氷の鎧');if(d.ai==='storm')o.push('落雷（光ったマスに次のターン落ちる）','雷光の突進');if(d.ai==='shadow')o.push('前方3方向の攻撃',(d.shape==='maouphantom'?'闇の波動':'聖なる波動')+'（魔王の力を奪う）','スラッシュ（まっすぐ10マス・今のHPの半分・混乱）');if(d.ai==='shadow'&&!d.noAwake2)o.push('HPが減ると本気を出す','本気のあとは解放（みんなのHPを最大HPの10%に）');if(d.ai==='ignis')o.push('業火（まわり3マス＋火傷）');if(d.ai==='mirage')o.push('攻撃をはね返すことがある','幻影を呼び出す','鏡の中を移動する');if(d.ai==='cerb')o.push('前方3方向に噛みつく','たまに3回攻撃','月賦ブレス（まっすぐ10マス＋毒）');if(NOSLEEP.includes(d.shape)||d.nosleep)o.push('眠らない');if(d.shape==='bat'||d.shape==='wisp'||d.shape==='ghost'||d.shape==='eye')o.push('空を飛ぶ');return o.length?'特徴：'+o.join('・'):'';}
+function monNotes(d){const o=[];if(d.elite)o.push(d.elite==='rainbow'?'見つかると逃げ、5ターンで消える。どの攻撃も1ダメージ。状態異常・杖が効かない':d.elite==='tyrant'?'ときどき2回つづけて攻撃する。HPが半分を切ると「暴君の怒り」で攻撃力が上がり、まわりの全員を「薙ぎ払い」（かばえない）':d.elite==='sorcerer'?'離れて雷・眠りの魔法。近づくと瞬間移動で離れる。力をためて、見えている全員に「呪縛の波動」（混乱）':d.elite==='guard'?'力をためて、まわり3マスの全員に「'+ELEM[d.gel].nm+'の大衝撃」（'+ELEM[d.gel].st+'）'+(d.reflect?'・攻撃の一部をはね返す':''):'見つけると追ってくる。「影渡り」で弱った人のとなりへ移り、かばうをすり抜けて攻撃','深層の強敵（強さは出た階で変わる）');if(d.breath)o.push(d.el==='ice'?'凍てつく息を吐く（凍え）':'炎を吐く（火傷）');if(d.caster&&d.el)o.push(ELEM[d.el].nm+'の魔法（'+ELEM[d.el].st+'）');if(d.elm)o.push('攻撃がときどき'+ELEM[d.elm[0]].nm+'属性になる（'+ELEM[d.elm[0]].st+'）');if(d.area)o.push('広範囲の「'+d.area.nm+'」（'+ELEM[d.area.el].st+'）');if(d.boss)o.push('部屋から逃げると傷を癒やす');if(d.drain)o.push('HPを吸い取る');if(d.summon)o.push('仲間を呼ぶ');if(d.speed===2)o.push('動きが速い');if(d.move==='room')o.push('部屋から出ない');if(d.ai==='bfly')o.push('1マス飛び越えて攻撃','紫の霧で眠らせる','回復する');if(d.ai==='frost')o.push('絶対零度（まわり4マス・凍って動けない）','HPが減ると氷の鎧');if(d.ai==='storm')o.push('落雷（光ったマスに次のターン落ちる）','雷光の突進');if(d.ai==='shadow')o.push('前方3方向の攻撃',(d.shape==='maouphantom'?'闇の波動':'聖なる波動')+'（魔王の力を奪う）','スラッシュ（まっすぐ10マス・今のHPの半分・混乱）');if(d.ai==='shadow'&&!d.noAwake2)o.push('HPが減ると本気を出す','本気のあとは解放（みんなのHPを最大HPの10%に）');if(d.ai==='ignis')o.push('業火（まわり3マス＋火傷）');if(d.ai==='mirage')o.push('攻撃をはね返すことがある','幻影を呼び出す','鏡の中を移動する');if(d.ai==='cerb')o.push('前方3方向に噛みつく','たまに3回攻撃','月賦ブレス（まっすぐ10マス＋毒）');if(NOSLEEP.includes(d.shape)||d.nosleep)o.push('眠らない');if(d.shape==='bat'||d.shape==='wisp'||d.shape==='ghost'||d.shape==='eye')o.push('空を飛ぶ');return o.length?'特徴：'+o.join('・'):'';}
 /* ---- 鍛冶屋（合成の袋と同じ合成を、ゴールドで） ---- */
 function smithCost(si,mat){return 1000+200*Math.max(0,mat?mat.plus:0);} // Ver 2.7.0：素材の＋1ごとに200G
 function smithMenu(){
