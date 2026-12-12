@@ -1068,7 +1068,7 @@ body.mob .menu .mx .mpor{height:130px}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const GAMEVER='Ver 0.1.251'; // タイトル画面の右下に表示（更新のたびに上げる）
+const GAMEVER='Ver 0.1.252'; // タイトル画面の右下に表示（更新のたびに上げる）
 // タイトルの版の近くに出す、更新の日付と知らせ（Ver 0.1.223・ユーザーの依頼）。版ごとに書きかえる
 // Ver 0.1.227：更新のお知らせの一覧（ユーザーの文。新しいものが上）。タイトルの「詳細を見る」で出す。版ごとに上に足す
 const GAMENEWS_LIST=[
@@ -1775,7 +1775,10 @@ sleeps:{cat:'scroll',name:'眠りの巻物',price:200,w:12},
 wup:{cat:'scroll',name:'武器強化の巻物',price:1500,w:0.2,rar:3,noshop:true},
 sup:{cat:'scroll',name:'盾強化の巻物',price:1500,w:0.2,rar:3,noshop:true},
 warp:{cat:'scroll',name:'転移の巻物',price:120,w:12},
-kikan:{cat:'scroll',name:'帰還の巻物',price:1200,f:3,w:1,rar:3,noshop:true,known:true}, // 誤って使わないよう、最初から名前がわかる
+// Ver 0.1.252：魔物寄せの巻物（ユーザーの決定 2026-12-12）。51F から落ちている・迷宮の商人の店にも並ぶ。光らない（レア度なし）。最初から名前がわかる。出やすさは転移の巻物の半分
+lure:{cat:'scroll',name:'魔物寄せの巻物',price:1000,f:51,w:6,known:true},
+// Ver 0.1.252：帰還の巻物の値段 1200 → 5000（ユーザーの決定）
+kikan:{cat:'scroll',name:'帰還の巻物',price:5000,f:3,w:1,rar:3,noshop:true,known:true}, // 誤って使わないよう、最初から名前がわかる
 thunder:{cat:'staff',name:'雷の杖',price:500,w:10},
 blow:{cat:'staff',name:'吹き飛ばしの杖',price:400,w:10},
 sleepst:{cat:'staff',name:'睡眠の杖',price:500,w:10},
@@ -1886,6 +1889,7 @@ vamp2:'血の宝石をはめこんだ短剣。与えたダメージの一部でH
 scale2:'古竜のうろこで作り直した盾。炎の攻撃に強い。',frostsh2:'万年氷で作り直した盾。氷の攻撃に強い。',voltsh2:'雷神の雲を封じこめた盾。雷の攻撃に強い。',venomsh2:'毒を清める聖草を編みこんだ盾。毒の攻撃に強い。',
 refl2:'受けた打撃の一部を相手に跳ね返す、鍛え直した盾。',guard2:'持ち物を盗まれなくなる、鍛え直した盾。',fullsh2:'お腹が減りにくくなる、鍛え直した盾。',
 rfire:'装備すると、炎の攻撃に強くなる。',rice:'装備すると、氷の攻撃に強くなる。',rbolt:'装備すると、雷の攻撃に強くなる。',rvenom:'装備すると、毒の攻撃に強くなる。',
+lure:'読むと、その階に魔物を呼び寄せる。150ターンのあいだ、10ターンごとに魔物が1体あらわれて、こちらへ向かってくる。\n階を移ると効果は終わる。ボスのいる階では使えない。',
 kikan:'読むと光に包まれ、持ち物を持ったまま村へ帰ることができる。とても貴重で、店では手に入らない。\n（代金を払っていない品物は置いていくことになる）',
 bighp:'最大HPが15上がる。',guardgr:'体が石のように硬くなり、防御力が2上がる（この冒険のあいだ）。',
 epow:'ちからの最大値が1上がる。その力は魂に刻まれ、次の冒険からも最初からちからが1高くなる。',
@@ -3166,7 +3170,7 @@ function genFloor(){
     if(okM)G.smh=G.smhNew;}
   G.smhNew=null;
   if(!G.smh){const bk=bossFloor(G.floor);for(let t=0;t<60;t++){while(!genMap()){}if(!bk)break;const rr_=realRooms();if(rr_.length>=2&&rr_.some(BIGROOM))break;}}
-  G.items=[];G.mons=[];G.traps=[];G.stairs=null;G.shop=null;G.chest=null;G.board=null;G.portal=null;G.fx=[];G.spawnT=0;
+  G.items=[];G.mons=[];G.traps=[];G.stairs=null;G.shop=null;G.chest=null;G.board=null;G.portal=null;G.fx=[];G.spawnT=0;G.lure=0;G.lureT=0;
   G.explored=new Uint8Array(MW*MH);G.vis=new Uint8Array(MW*MH);
   P.x=-9;P.y=-9;
   const real=realRooms();let startR=pick(real);
@@ -3581,7 +3585,7 @@ function genFixedFloor(){
   const ri=n=>G.rooms.find(r=>r.name===n).idx;
   const sp=ch=>fixedSpots(ch,D)[0];
   G.fixed={id:G.floor,quiet:D.quiet.map(ri),door,solid,props,portal:sp('O'),stairs:sp('X'),boss:sp('B')};
-  G.items=[];G.mons=[];G.traps=[];G.stairs=null;G.shop=null;G.chest=null;G.chests=[];G.board=null;G.portal=null;G.fx=[];G.spawnT=0;G.mh=null;G.gate=false;G.sealed=false;
+  G.items=[];G.mons=[];G.traps=[];G.stairs=null;G.shop=null;G.chest=null;G.chests=[];G.board=null;G.portal=null;G.fx=[];G.spawnT=0;G.lure=0;G.lureT=0;G.mh=null;G.gate=false;G.sealed=false;
   G.explored=new Uint8Array(MW*MH);G.vis=new Uint8Array(MW*MH);
   const st=sp('S');P.x=st.x;P.y=st.y;
   // 1回目＝仲間になるボス（30階セヴラン・50階ガルディン）がいる。2回目から（簒奪王・深淵王の番）は、ボスなし
@@ -5160,7 +5164,8 @@ function monActBody(m){
   if(m.d.erratic&&chance(.5)){randomStep(m);return;}
   const t=pickTarget(m);
   // 動き方の種類（モンスターハウスの敵は普通に追いかけてくる）
-  const mv=m.mh?null:m.d.move,home=mv?(m.home!==undefined?m.home:(m.home=roomOf(m.x,m.y))):-1;
+  // Ver 0.1.252：魔物寄せの巻物で来た敵（m.lure）も、ふつうに追いかけてくる。見つけていない間は、ラズのほうへ歩く
+  const mv=m.mh||m.lure?null:m.d.move,home=mv?(m.home!==undefined?m.home:(m.home=roomOf(m.x,m.y))):-1;
   if(mv&&home>=0){
     const tin=t&&(roomOf(t.x,t.y)===home||cheb(m,t)<=1);
     if(!tin){
@@ -5172,6 +5177,7 @@ function monActBody(m){
         const s=stepToward(m,m.dest.x,m.dest.y);if(s&&roomOf(m.x+s[0],m.y+s[1])===home){m.x+=s[0];m.y+=s[1];}else m.dest=null;}
       return;}
   }
+  if(!t&&m.lure&&G.lure>0){const s=stepToward(m,P.x,P.y);if(s){m.x+=s[0];m.y+=s[1];return;}}
   if(!t){
     if(!m.dest||(m.dest.x===m.x&&m.dest.y===m.y)||chance(.04)){const r=pick(wanderRooms());m.dest={x:rr(r.x,r.x+r.w-1),y:rr(r.y,r.y+r.h-1)};}
     const s=stepToward(m,m.dest.x,m.dest.y);if(s){m.x+=s[0];m.y+=s[1];}else if(chance(.3))m.dest=null;return;
@@ -6115,6 +6121,7 @@ function endTurn(){
   if(typeof mnEndTurn==='function')mnEndTurn();
   allyChatter();
   G.spawnT++;if(G.spawnT>=40){G.spawnT=0;if(G.mons.filter(isHostile).length<10)spawnMonster(true);}
+  lureTick();
   if(P.conf>0){P.conf--;if(!P.conf)msg('混乱がおさまった');}
   computeVisible();
   mhTick();smhTick();chestTick();bossLeash();
@@ -6342,18 +6349,30 @@ function eat(it){
   else{if(P.full>=P.fullMax-1){P.fullMax+=5;msg('最大満腹度が上がった！','good');}P.full=Math.min(P.fullMax,P.full+100);msg('大きな干し肉を食べた。お腹いっぱいだ','good');}
   return true;
 }
+/* Ver 0.1.252：魔物寄せの巻物（ユーザーの決定 2026-12-12）。読むと t ターンのあいだ、every ターンごとに、その階のふつうの敵が 1 体あらわれる（ふだんは 40 ターンに 1 体）。
+   階の敵の上限（max 体）は、ふだんと同じ。あらわれた敵は起きていて、ラズのほうへ向かってくる。深層の強敵は出ない（ふつうの出かたと同じ）。階を移ると効果は終わる */
+const LURE={t:150,every:10,max:10};
+function lureOK(){return!!G&&!G.village&&!G.peace&&!G.fixed&&!bossFloor(G.floor);}
+function lureTick(){
+  if(!(G.lure>0))return;
+  G.lure--;G.lureT=(G.lureT||0)+1;
+  if(G.lureT>=LURE.every){G.lureT=0;if(G.mons.filter(isHostile).length<LURE.max){const n=G.mons.length;spawnMonster(true);const m=G.mons[n];if(m&&G.mons.length>n){m.sleep=0;m.lure=1;}}}
+  if(!G.lure)msg('魔物寄せの効果が切れた','info');}
 function readScroll(it){
   if(it.key==='kikan'&&fixedLocked()){msg('扉が強い魔力で閉ざされていて、帰還の巻物の力が届かない…','bad');return false;} // Ver 0.1.31：セヴランとの戦いのあいだは使えない
   // Ver 0.1.223：超モンスターハウスの中では、ワープの巻物は効かない（巻物は減らない。帰還の巻物は使える）
   if(it.key==='warp'&&smhIn()){msg('何かの力にかき消されて、ワープの巻物が効かない…','bad');return false;}
   // Ver 0.1.220：強化値が上限（+50）の装備には、強化の巻物は使えない（巻物は減らない）
   if((it.key==='wup'&&P.weapon&&P.weapon.plus>=ENH_MAX)||(it.key==='sup'&&P.shield&&P.shield.plus>=ENH_MAX)){msg(itemName(it.key==='wup'?P.weapon:P.shield)+'は、これ以上は強化できない（上限 +'+ENH_MAX+'）','info');return false;}
+  // Ver 0.1.252：魔物寄せの巻物は、ボスのいる階・イベントの階・魔物の出ない階では使えない（巻物は減らない）
+  if(it.key==='lure'&&!lureOK()){msg('この階では、魔物寄せの巻物の力がはたらかない…','info');return false;}
   const old=itemName(it);removeInv(it);msg(old+'を読んだ');afterIdentify(it.key,old);
   const foes=G.mons.filter(m=>isHostile(m)&&G.vis[I(m.x,m.y)]);
   scrollFx(it.key);
   switch(it.key){
     case'ident':G.after=identMenu;break;
     case'kikan':returnHome();return false;
+    case'lure':sfx('mc_dark');ufxRing(P,'255,120,120',9,{dur:900});G.lure=LURE.t;G.lureT=0;msg('あやしい気配が、階じゅうに広がった…（'+LURE.t+'ターンのあいだ、魔物が集まってくる）','bad');break;
     case'map':G.explored.fill(1);G.items.forEach(f=>f.seen=true);msg('フロアの様子がわかった！','info');break;
     case'blast':{const d=20+G.floor*2;fx(foes.map(m=>[m.x,m.y]),'rgba(255,160,40,0.7)');sfx('blaze');shakeA=Math.max(shakeA,10);vfx({k:'flash',c:'255,170,80',dur:360});for(const m of foes){ufxBurst(m,'#ff9a40',26,8);ufxRing(m,'255,150,60',1.4);}if(!foes.length)msg('爆発が起きたが、誰もいなかった');
       for(const m of foes){msg(m.name+'に'+d+'のダメージ');dmgMon(m,d,P);}break;}
@@ -7396,7 +7415,7 @@ function rangeInfo(it){
   if(Lg==='scepter')return{type:'lineall',text:'前方一直線（最大10マス・敵すべてを貫く雷）'};
   if(Lg==='quiver')return{type:'line',text:'前方一直線（最大10マス・撃ってもなくならない）'};
   if(it.cat==='ring')return null;
-  const R={kikan:['self','自分（持ち物を持ったまま村へ帰る）'],ident:['self','持ち物ひとつ'],map:['floor','フロア全体'],blast:['room','いる部屋の中で見えている敵すべて'],sleeps:['room','いる部屋の中で見えている敵すべて'],
+  const R={kikan:['self','自分（持ち物を持ったまま村へ帰る）'],lure:['floor','この階（150ターンのあいだ、魔物を呼び寄せる）'],ident:['self','持ち物ひとつ'],map:['floor','フロア全体'],blast:['room','いる部屋の中で見えている敵すべて'],sleeps:['room','いる部屋の中で見えている敵すべて'],
     wup:['self','装備中の武器'],sup:['self','装備中の盾'],warp:['self','自分（フロアのどこかへ移動）'],fire:['front1','前方1マス（投げると前方一直線）']};
   if(it.cat==='staff')return{type:'line',text:'前方一直線（最大10マス・最初に当たった相手）'};
   if(it.cat==='arrow'){const d=ITEMS[it.key];return{type:'line',text:d.pierce?'前方一直線（最大10マス・敵を貫通）':d.blast?'前方一直線・当たった場所の周囲1マス':'前方一直線（最大10マス・仲間はすり抜ける）'};}
@@ -8799,7 +8818,7 @@ function bar(cur,max,cls,w){const r=Math.max(0,Math.min(1,cur/max));return'<div 
 function drawStatus(){
   {const hn=$('hint');if(hn&&hn.textContent!=='H：遊び方・操作　M：全体マップ')hn.textContent='H：遊び方・操作　M：全体マップ';}
   const mst=maouOn()?(maouActive()?(P.maouS?'真・魔王の姿 あと':'魔王の姿 あと')+P.maou:maouReady()?((P.shard||0)<MAOU.shard?'魔王化：魔晶なし':'魔王化OK'+(MOB?'':'（Y）')):''):'';
-  const st=[];if(P.slip&&P.slip.t>0)st.push('毒 あと'+P.slip.t);if(P.est)for(const el of ELORDER){const q=P.est[el];if(q&&q.t>0)st.push('<span style="color:'+ELEM[el].col+'">'+(q.mo?'猛毒の霧':ELEM[el].st)+' あと'+q.t+'</span>');}if(P.sleep>0)st.push('睡眠');if(P.conf>0)st.push('混乱');if(G.kongo>0)st.push('<span style="color:#ffe08a">金剛の結界 あと'+G.kongo+'</span>');if(P.rgT>0)st.push('<span style="color:#9affb0">リジェネ あと'+P.rgT+'</span>');if(G.pb&&G.pb.t>0)st.push('<span style="color:#ffb060">攻防×'+G.pb.m+' あと'+G.pb.t+'</span>');if(G.howl&&G.howl.t>0)st.push('<span style="color:#ff9a6a">攻撃×'+G.howl.m+' あと'+G.howl.t+'</span>');if(P.curse>0)st.push('<span style="color:#b090ff">祟り あと'+P.curse+'</span>');if(P.full<=0)st.push('空腹');
+  const st=[];if(P.slip&&P.slip.t>0)st.push('毒 あと'+P.slip.t);if(P.est)for(const el of ELORDER){const q=P.est[el];if(q&&q.t>0)st.push('<span style="color:'+ELEM[el].col+'">'+(q.mo?'猛毒の霧':ELEM[el].st)+' あと'+q.t+'</span>');}if(P.sleep>0)st.push('睡眠');if(P.conf>0)st.push('混乱');if(G.lure>0)st.push('<span style="color:#ff9a9a">魔物寄せ 残り'+G.lure+'ターン</span>');if(G.kongo>0)st.push('<span style="color:#ffe08a">金剛の結界 あと'+G.kongo+'</span>');if(P.rgT>0)st.push('<span style="color:#9affb0">リジェネ あと'+P.rgT+'</span>');if(G.pb&&G.pb.t>0)st.push('<span style="color:#ffb060">攻防×'+G.pb.m+' あと'+G.pb.t+'</span>');if(G.howl&&G.howl.t>0)st.push('<span style="color:#ff9a6a">攻撃×'+G.howl.m+' あと'+G.howl.t+'</span>');if(P.curse>0)st.push('<span style="color:#b090ff">祟り あと'+P.curse+'</span>');if(P.full<=0)st.push('空腹');
   $('topbar').innerHTML='<div class="fb">'+G.floor+'<small>F</small></div>'+
    '<div class="stt"><div class="l1"><span class="k">Lv</span><b>'+P.lv+'</b><span class="k">HP</span><b>'+P.hp+'<i>/'+P.maxHp+'</i></b></div>'+bar(P.hp,P.maxHp,'',200)+(maouOn()?bar(maouActive()?P.maou:(P.mp||0),maouActive()?MAOU.turns:MAOU.need,'mp'+(maouActive()?' act':maouReady()?' full':''),200):'')+'</div>'+
    '<div class="stt"><div class="l1"><span class="k">満腹度</span><b'+(P.full<=10?' class="bad"':'')+'>'+Math.ceil(P.full)+'<i>/'+P.fullMax+'</i></b></div>'+bar(P.full,P.fullMax,'fd',110)+'</div>'+
