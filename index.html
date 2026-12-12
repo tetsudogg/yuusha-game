@@ -1068,7 +1068,7 @@ body.mob .menu .mx .mpor{height:130px}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const GAMEVER='Ver 0.1.252'; // タイトル画面の右下に表示（更新のたびに上げる）
+const GAMEVER='Ver 0.1.253'; // タイトル画面の右下に表示（更新のたびに上げる）
 // タイトルの版の近くに出す、更新の日付と知らせ（Ver 0.1.223・ユーザーの依頼）。版ごとに書きかえる
 // Ver 0.1.227：更新のお知らせの一覧（ユーザーの文。新しいものが上）。タイトルの「詳細を見る」で出す。版ごとに上に足す
 const GAMENEWS_LIST=[
@@ -5361,7 +5361,9 @@ const SKILLS={ // Ver 2.6.0 で作り直し
   {id:'tachi',name:'終焉の一太刀',need:50,lv:60,desc:'となりの敵1体に、攻撃力×4.0のダメージ（ラズにいちばん近い敵をねらう）'}],
  astel:[{id:'senko',name:'閃光連斬',need:15,lv:1,desc:'となりの敵1体に、すばやく4回斬りつける（1回ごとに攻撃力×0.8。ラズにいちばん近い敵をねらう）'}, // Ver 0.1.13：アステルの設定資料とユーザーの決定どおり（倍率は試用）。覚えるレベル1・40・60、必要なたまり15・30・45
   {id:'shoha',name:'聖剣の衝波',need:30,lv:40,desc:'いちばん近い敵の方向へ、扇の形（3マス先まで。手前から3・5・7マス）に聖なる衝撃波。範囲の敵すべてに攻撃力×1.8のダメージ'},
-  {id:'enbu',name:'光輝の円舞',need:45,lv:60,desc:'アステルのまわり3マス（7×7）の敵すべてに攻撃力×2.5のダメージ'}],
+  {id:'enbu',name:'光輝の円舞',need:45,lv:60,desc:'アステルのまわり3マス（7×7）の敵すべてに攻撃力×2.5のダメージ'},
+  // Ver 0.1.253：アステルだけの 4 つめの技（ユーザーの決定 2026-12-12）。Lv99 で覚える・ゲージ 45。となりの敵 1 体を 8 回（1 回ごとに攻撃力×1.0）。雷の攻撃で、1 回ごとにしびれの抽選（確率は HONKI.stun＝仮）
+  {id:'honki',name:'勇者の本気',need:45,lv:99,desc:'電光石火のごとく、となりの敵1体を、一瞬で8回つづけて斬りつける（1回ごとに攻撃力×1.0。ラズにいちばん近い敵をねらう）。雷の攻撃で、1回ごとに、ときどきしびれさせる'}],
  // Ver 0.1.235：パシオン（ユーザーの決定 2026-11-29）。Ver 0.1.236：名前を決定（技 2 はヒール系の名前に＝ヒールサークル。魔導障壁・魔導砲はそのまま）。覚えるレベル 1・40・60、必要なたまり 15・30・45
  pashon:[{id:'pwall',name:'魔導障壁',need:15,lv:1,desc:'パシオンのまわり5×5の、見えている空いた床1マスに、魔法の壁を置く（壁のHPはパシオンの最大HPの50%・5ターン。敵は通れず、敵の攻撃を受け止める）'},
   {id:'pheal',name:'ヒールサークル',need:30,lv:40,desc:'パシオンのまわり3マスにいる味方のHPを、最大HPの25%回復'},
@@ -5492,6 +5494,7 @@ function skillCells(a,s){ // [x,y,濃さ（2=当たる相手 1=範囲 0=見え�
     case'kongo':return{col:'255,215,110',cells:pc.map(c=>[c[0],c[1],2]),text:'範囲：味方全員（5ターン、受けるダメージが半分）'};
     case'senko':{const m=galdinAdj(a);return{col:'255,240,170',cells:D8.map(([dx,dy])=>[a.x+dx,a.y+dy]).filter(([x,y])=>pass(x,y)).map(([x,y])=>[x,y,m&&m.x===x&&m.y===y?2:1]),text:m?'範囲：となりの敵1体（4回斬る・1回ごとに攻撃力×0.8）':'範囲：となりに敵がいない'};}
     case'shoha':return{col:'255,230,140',cells:shohaCells(a).cells.map(([x,y])=>[x,y,onF(x,y)]),text:'範囲：いちばん近い敵の方向へ扇の形・3マス先まで（攻撃力×1.8）'};
+    case'honki':{const m=galdinAdj(a);return{col:'255,240,120',cells:D8.map(([dx,dy])=>[a.x+dx,a.y+dy]).filter(([x,y])=>pass(x,y)).map(([x,y])=>[x,y,m&&m.x===x&&m.y===y?2:1]),text:m?'範囲：となりの敵1体（8回斬る・1回ごとに攻撃力×1.0・雷）':'範囲：となりに敵がいない'};}
     case'enbu':{const C=[];for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if((dx||dy)&&pass(a.x+dx,a.y+dy))C.push([a.x+dx,a.y+dy,onF(a.x+dx,a.y+dy)]);return{col:'255,220,120',cells:C,text:'範囲：アステルのまわり3マス（攻撃力×2.5）'};}
     case'zangeki':return{col:'150,130,220',cells:breathLine(a,5).cells.map(([x,y])=>[x,y,onF(x,y)]),text:'範囲：いちばん近い敵の方向へ、まっすぐ5マス（攻撃力×2.0）'};
     case'issen':case'tachi':{const m=galdinAdj(a);return{col:'200,200,230',cells:D8.map(([dx,dy])=>[a.x+dx,a.y+dy]).filter(([x,y])=>pass(x,y)).map(([x,y])=>[x,y,m&&m.x===x&&m.y===y?2:1]),text:m?'範囲：となりの敵1体（攻撃力×'+(s.id==='tachi'?'4.0':'2.5')+'）':'範囲：となりに敵がいない'};}
@@ -5597,6 +5600,7 @@ function skillFx(a,k){ // 必殺技の演出（カットイン＋技ごとの見
     vfx({k:'beam',x,y,x1:(e[0]+.5)*TS,y1:(e[1]+.5)*TS,w:14,c:'110,90,160',pc:'#c8b8ff',dur:650,delay:100});vfx({k:'flash',c:'60,40,90',dur:300,delay:100});sfx('crit');}
   else if(k.id==='senko'){const m=galdinAdj(a);if(m){const[mx,my]=tileC(m);for(let i=0;i<4;i++)vfx({k:'ring',x:mx,y:my+8,r:0.9+i*0.2,c:'255,250,200',dur:300,delay:100+i*110});}vfx({k:'flash',c:'255,250,210',dur:250,delay:100});sfx('crit');}
   else if(k.id==='shoha'){for(const[cx_,cy_]of shohaCells(a).cells)vfx({k:'ring',x:(cx_+.5)*TS,y:(cy_+.5)*TS+8,r:0.6,c:'255,235,150',dur:450,delay:120+cheb(a,{x:cx_,y:cy_})*90});vfx({k:'flash',c:'255,240,180',dur:300,delay:100});sfx('crit');}
+  else if(k.id==='honki'){const m=galdinAdj(a);if(m){const[mx,my]=tileC(m);for(let i=0;i<8;i++)vfx({k:'ring',x:mx,y:my+8,r:0.8+i*0.15,c:i%2?'255,250,200':'255,240,110',dur:260,delay:80+i*70});}vfx({k:'flash',c:'255,250,170',dur:300,delay:80});sfx('thunder');}
   else if(k.id==='enbu'){vfx({k:'circle',x,y:y+8,r:3,c:'255,230,140',spin:2,star:true,dur:1200});vfx({k:'ring',x,y:y+6,r:3.5,c:'255,250,210',dur:800,delay:200});vfx({k:'pillar',x,y:y+10,w:26,h:120,c:'255,240,170',c2:'255,255,240',pc:'#fff0b0',dur:900});vfx({k:'flash',c:'255,245,200',dur:400,delay:200});setTimeout(()=>{if(G&&!G.over)sfx('crit');},200);}
   else if(k.id==='issen'||k.id==='tachi'){const m=galdinAdj(a);if(m){const[mx,my]=tileC(m);vfx({k:'ring',x:mx,y:my+8,r:k.id==='tachi'?1.8:1.2,c:k.id==='tachi'?'255,80,80':'220,220,240',dur:500,delay:120});}vfx({k:'flash',c:k.id==='tachi'?'255,60,60':'200,200,230',dur:300,delay:120});sfx('crit');}
   else if(k.id==='regen'){vfx({k:'pillar',x,y:y+10,w:26,h:110,c:'120,255,150',c2:'255,250,200',pc:'#c8ffb0',dur:1000});vfx({k:'ring',x,y:y+6,r:3,c:'255,150,60',dur:700,delay:200});
@@ -5651,6 +5655,8 @@ function rizelArea(a,k){ // Ver 0.1.11：リゼルの技。ラズにいちばん
   return{tg,r,cells,mons:G.mons.filter(m=>isHostile(m)&&m.hp>0&&cheb(m,tg)<=r&&pass(m.x,m.y))};}
 function galdinAdj(a){ // ガルディンの技：となりの敵（ラズにいちばん近い敵、同じならHPが少ない敵）
   return G.mons.filter(m=>isHostile(m)&&m.hp>0&&cheb(a,m)===1&&diagOK(a.x,a.y,m.x-a.x,m.y-a.y)).sort((p,q)=>(cheb(P,p)-cheb(P,q))||(p.hp-q.hp))[0]||null;}
+// Ver 0.1.253：勇者の本気（アステルの技 4）。n 回・1 回ごとに攻撃力×mul。stun＝1 回ごとのしびれの確率（武器の雷の印と同じ 20%・ボスは半分。仮）
+const HONKI={n:8,mul:1.0,stun:0.2};
 function galdinHit(a,m,mul){const dm=Math.max(1,Math.round(allyAtk(a)*mul*bondMul())-m.def);msg(m.name+'に'+dm+'のダメージ');dmgMon(m,dm,a);}
 function shohaCells(a){ // 聖剣の衝波：いちばん近い見えている敵の方向（8方向）へ扇の形。まっすぐの向きは手前から3・5・7マス、斜めの向きは角の形
   const f=G.mons.filter(m=>isHostile(m)&&G.vis[I(m.x,m.y)]).sort((x,y)=>cheb(a,x)-cheb(a,y))[0];const d=f?[Math.sign(f.x-a.x),Math.sign(f.y-a.y)]:astelDir(a),cells=[];
@@ -5690,6 +5696,11 @@ function doSkill(a,k){
   if(k.id==='shoha'){const B=shohaCells(a);if(B.d[0])a.face=B.d[0];a.fdir=B.d.slice();shakeA=Math.max(shakeA,9); // Ver 0.1.13：聖剣の衝波
     fx(B.cells,'rgba(255,240,170,0.6)');let hit=0;for(const m of G.mons.slice())if(isHostile(m)&&m.hp>0&&B.cells.some(([p,q])=>p===m.x&&q===m.y)){galdinHit(a,m,1.8);hit++;}
     if(!hit)msg('しかし敵はいなかった');return true;}
+  if(k.id==='honki'){const m=galdinAdj(a);if(!m){msg('しかし となりに敵はいなかった');return true;}
+    astelLook(a,m);fx([[m.x,m.y]],'rgba(255,245,150,0.85)');shakeA=Math.max(shakeA,12);
+    for(let i=0;i<HONKI.n&&m.hp>0&&G.mons.includes(m)&&!G.over;i++){galdinHit(a,m,HONKI.mul);
+      if(m.hp>0&&G.mons.includes(m)&&!monElemImmune(m,'bolt')&&chance(HONKI.stun*(m.d&&m.d.boss?0.5:1)))monElem(m,'bolt');}
+    return true;}
   if(k.id==='enbu'){shakeA=Math.max(shakeA,12);bornHit(a,3,2.5,'rgba(255,240,170,0.5)');return true;} // Ver 0.1.13：光輝の円舞
   if(k.id==='zangeki'){const B=breathLine(a,5),d=B.d,cells=B.cells; // Ver 0.1.12：漆黒の斬撃
     if(d[0])a.face=d[0];a.fdir=d.slice();shakeA=Math.max(shakeA,8);
@@ -8607,7 +8618,7 @@ const SKSHOW={
   powder:{t:'magic',s:'mc_dark',c:'sevran',col:'#be5aff',col2:'#ff78dc'},hellp:{t:'magic',s:'mc_dark',c:'sevran',col:'#be5aff',col2:'#ff78dc'},maoup:{t:'magic',s:'mc_dark',c:'sevran',col:'#c860ff',col2:'#ffd24a'},
   issen:{t:'atk',a:'galdin',col:'#ff3040',col2:'#500010'},zangeki:{t:'atk',a:'galdin',col:'#ff3040',col2:'#500010'},tachi:{t:'atk',a:'galdin',col:'#ff3040',col2:'#500010'},
   wheel:{t:'atk',a:'born',col:'#ffa030',col2:'#7a3000'},berserk:{t:'atk',a:'born',col:'#ff7a40',col2:'#7a1800'},roar:{t:'atk',a:'born',col:'#ff7a40',col2:'#7a1800'},
-  senko:{t:'atk',a:'astel',col:'#ffe890',col2:'#5a8aff'},shoha:{t:'atk',a:'astel',col:'#ffe890',col2:'#5a8aff'},enbu:{t:'atk',a:'astel',col:'#ffe890',col2:'#5a8aff'}};
+  senko:{t:'atk',a:'astel',col:'#ffe890',col2:'#5a8aff'},shoha:{t:'atk',a:'astel',col:'#ffe890',col2:'#5a8aff'},enbu:{t:'atk',a:'astel',col:'#ffe890',col2:'#5a8aff'},honki:{t:'atk',a:'astel',col:'#fff0a0',col2:'#ffd040'}};
 const SHOWT={cut:1000,magic:2250,atk:1900,maou:2900};
 /* Ver 0.1.228：必殺技のカットインの動画（ユーザーの依頼・ユーザーが作った動画。まずはリゼルの 3 つ）。動画のある技は、今までのカットインと魔法陣の代わりに動画を流し、終わったら技の効果へ。
    押す（タップ・クリック・キー）と飛ばせる。動画が流れない（このブラウザで再生できない・読めない）ときは、今までのカットインのまま。
