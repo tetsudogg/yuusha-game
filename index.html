@@ -1068,7 +1068,7 @@ body.mob .menu .mx .mpor{height:130px}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const GAMEVER='Ver 0.1.256'; // タイトル画面の右下に表示（更新のたびに上げる）
+const GAMEVER='Ver 0.1.257'; // タイトル画面の右下に表示（更新のたびに上げる）
 // タイトルの版の近くに出す、更新の日付と知らせ（Ver 0.1.223・ユーザーの依頼）。版ごとに書きかえる
 // Ver 0.1.227：更新のお知らせの一覧（ユーザーの文。新しいものが上）。タイトルの「詳細を見る」で出す。版ごとに上に足す
 const GAMENEWS_LIST=[
@@ -2008,7 +2008,8 @@ const MONTUNE={ // Ver 1.9.0：48FでLv44・攻撃88・防御32くらいに育�
   early:{hp:1.0,atk:0.95,def:1},     // 11〜29Fに出始める敵（Ver 2.4.2 で 1.1/1.1 → 1.0/0.95）
   mid:{hp:1.35,atk:1.45,def:1.05},   // 31〜50F
   deep:{hp:1.7,atk:2.1,def:1.1},     // 51F〜（かなり強く）
-  boss10:{hp:0.6,atk:0.9,def:1},    // Ver 2.5.0 で HP 0.9 → 0.6（2/3）
+  // Ver 0.1.257：ユーザーの依頼「10Fのボスがちょっと強いので攻撃力を下げて」。攻撃の倍率 0.9 → 0.75（魔界の門番の攻撃力 17 → 14。下げる量は仮）
+  boss10:{hp:0.6,atk:0.75,def:1},    // Ver 2.5.0 で HP 0.9 → 0.6（2/3）
      // 10Fのボス（Ver 2.4.2 で 1.8/1.1 → 0.9/0.9）
   boss20:{hp:0.93,atk:0.95,def:1},  // Ver 2.5.0 で HP 1.4 → 0.93（2/3）
     // 20Fのボス（Ver 2.4.2 で 1.8/1.1 → 1.4/0.95）
@@ -13563,7 +13564,9 @@ function cextCfg(preview){const e=Object.assign({roof:'initial',wall:'initial',g
 function cextOn(){return craftExtOn()&&typeof VS!=='undefined'&&!!VS&&!!VS.craft;}
 function cextThemed(e){return e.roof!=='initial'||e.wall!=='initial'||e.garden!=='initial';}
 function cextHouseArt(){if(!cextOn())return null;const e=cextCfg();return cextThemed(e)?cextBuild(e):null;} // village.js の vBArt から
-function cextHideProp(p){if(!cextOn()||p.k!=='bush'&&p.k!=='barrelb')return false;if(p.k==='barrelb'&&typeof VBG!=='undefined'&&VBG.on)return false;const g=cextCfg().garden;if(g==='initial')return false;return(p.k==='bush'&&p.x===9&&p.y===9)||(p.k==='barrelb'&&p.x===15&&p.y===10);}
+// Ver 0.1.257：新しい絵で庭の外装のときは、ラズの家の立て札 (10,10) をかくす（ユーザーの決定。庭の絵に重なるため。通れない所・調べたときの文は変えない）
+function cextHideSign(){return typeof VBG!=='undefined'&&VBG.on&&cextOn()&&cextCfg().garden!=='initial';}
+function cextHideProp(p){if(p.k==='sign'&&p.x===10&&p.y===10)return cextHideSign();if(!cextOn()||p.k!=='bush'&&p.k!=='barrelb')return false;if(p.k==='barrelb'&&typeof VBG!=='undefined'&&VBG.on)return false;const g=cextCfg().garden;if(g==='initial')return false;return(p.k==='bush'&&p.x===9&&p.y===9)||(p.k==='barrelb'&&p.x===15&&p.y===10);}
 /* ---------- 小さな道具（草木・灯り・石） ---------- */
 const CXLEAF=['#14281a','#1e4024','#2e5c2e','#457a38','#66a046','#94c45c'];
 function cxGlass(p,x,y,w,h,o){o=o||{};const fr=o.frame||'#22252b';p.rect(x-1,y-1,w+2,h+2,fr);
@@ -13986,7 +13989,7 @@ function cextScene(g,e,t){ // g：216×168。左上＝村の (7.5, 5) マス
   if(th)craftExteriorGround(t,cpx,cpy,g);
   const HD=typeof VBG!=='undefined'&&VBG.on,prop=(k,x,y)=>{const sp=VT[k];if(sp)vdi(g,sp,x*TS-cpx-(sp.ox||0),y*TS-cpy-(sp.oy||0));};
   if(!(th&&e.garden!=='initial'))prop('bush',9,9);
-  prop('sign',10,10);if(VT.icon&&VT.icon.home)vdi(g,VT.icon.home,10*TS-cpx+6,10*TS-cpy+3);
+  if(!(HD&&th&&e.garden!=='initial')){prop('sign',10,10);if(VT.icon&&VT.icon.home)vdi(g,VT.icon.home,10*TS-cpx+6,10*TS-cpy+3);}
   if(th&&e.garden!=='initial'&&!HD)cextDrawSide(g,e,'R',t,cpx,cpy,true);else prop('barrelb',15,10);
   const a=th?cextBuild(e):(HD?vbgArt('raz0'):VT.build.razhome),bx=b.x*TS-cpx-(a.ox||0),by=(b.y+b.h)*TS-cpy-vAH(a);vdi(g,a.c,bx,by);
   if(th)cextHouseFx(g,e,t,bx,by,cpx,cpy,true);}
@@ -14203,7 +14206,8 @@ function vbgLazBuild(e){const I=VBG.im,Z=VBGLAZ,o=vbgLazOff(e),c=mk(Z.W,Z.H),g=c
 function vbgLazFx(g,e,t,bx,by,cpx,cpy,noFade){const a=cextBuild(e),o=a.off;
   // 和風の庭：水車と水の流れ（どちらも 8 コマ・95 ミリ秒ごと。今までと同じ速さ）
   if(e.garden==='japanese'&&o){const f=Math.floor(t/95)%8;vdi(g,VBG.wheel[f],bx+(109+o.gx)/2,by+(212+o.gy)/2);vdi(g,VBG.wflow[f],bx+(108+o.gx)/2,by+(188+o.gy)/2);}
-  if(e.garden!=='initial'){cextSignRedraw(g,cpx,cpy);
+  // Ver 0.1.257：庭の外装のときは立て札を描かない（ユーザーの決定）
+  if(e.garden!=='initial'){
     if(!noFade&&typeof P!=='undefined'&&typeof drawEnt==='function'){const px=P.rx!==undefined?P.rx:P.x,py=P.ry!==undefined?P.ry:P.y;if(px>6.6&&px<11.4&&py>4.4&&py<8){g.globalAlpha=0.55;drawEnt(P,t,cpx,cpy,[]);g.globalAlpha=1;}}}}
 /* ---------- 全部読めたら：小物・木・動く絵を新しい絵に入れかえる ---------- */
 function vbgReady(){
