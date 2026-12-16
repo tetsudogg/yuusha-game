@@ -1068,7 +1068,7 @@ body.mob .menu .mx .mpor{height:130px}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const GAMEVER='Ver 0.1.257'; // タイトル画面の右下に表示（更新のたびに上げる）
+const GAMEVER='Ver 0.1.258'; // タイトル画面の右下に表示（更新のたびに上げる）
 // タイトルの版の近くに出す、更新の日付と知らせ（Ver 0.1.223・ユーザーの依頼）。版ごとに書きかえる
 // Ver 0.1.227：更新のお知らせの一覧（ユーザーの文。新しいものが上）。タイトルの「詳細を見る」で出す。版ごとに上に足す
 const GAMENEWS_LIST=[
@@ -2008,7 +2008,7 @@ const MONTUNE={ // Ver 1.9.0：48FでLv44・攻撃88・防御32くらいに育�
   early:{hp:1.0,atk:0.95,def:1},     // 11〜29Fに出始める敵（Ver 2.4.2 で 1.1/1.1 → 1.0/0.95）
   mid:{hp:1.35,atk:1.45,def:1.05},   // 31〜50F
   deep:{hp:1.7,atk:2.1,def:1.1},     // 51F〜（かなり強く）
-  // Ver 0.1.257：ユーザーの依頼「10Fのボスがちょっと強いので攻撃力を下げて」。攻撃の倍率 0.9 → 0.75（魔界の門番の攻撃力 17 → 14。下げる量は仮）
+  // Ver 0.1.257：ユーザーの依頼「10Fのボスがちょっと強いので攻撃力を下げて」。攻撃の倍率 0.9 → 0.75（魔界の門番の攻撃力 17 → 14。2026-12-16 ユーザーOK・決定）
   boss10:{hp:0.6,atk:0.75,def:1},    // Ver 2.5.0 で HP 0.9 → 0.6（2/3）
      // 10Fのボス（Ver 2.4.2 で 1.8/1.1 → 0.9/0.9）
   boss20:{hp:0.93,atk:0.95,def:1},  // Ver 2.5.0 で HP 1.4 → 0.93（2/3）
@@ -2059,6 +2059,19 @@ MON.frostia.hp=3600;
 MON.volga.hp=4500;
 MON.shadowking.hp=5000;
 MON.maouphantom.hp=5000;
+// Ver 0.1.258：難しさの調整「案D」（ユーザーの承認 2026-12-16。qc/balance_proposal.md）。30F までは比較的やさしく、30F より深い階とボスは変えない
+// 10F の魔界の門番：HP 114 → 90・炎の息 17 → 15・地獄の業火 攻撃×0.8 → ×0.6（攻撃力 14 は Ver 0.1.257 のまま）
+MON.boss.hp=90;
+MON.boss.brd=15;
+MON.boss.area.mul=0.6;
+// 20F の冥骸の大司祭：HP 503 → 340・攻撃 25 → 21・魔法弾 21 → 18・冥府の毒霧 攻撃×0.6 → ×0.45（手下を呼ぶのはそのまま）
+MON.lich.hp=340;
+MON.lich.atk=21;
+MON.lich.mag=18;
+MON.lich.area.mul=0.45;
+// 11〜29F に出始める普通の敵：HP・攻撃・魔法弾・息を 0.92 倍（ボスと商人はのぞく。防御は変えない）
+for(const k in MON){const d=MON[k];if(d.boss||k==='shopkeeper'||!d.f||d.f[0]<11||d.f[0]>29)continue;
+  d.hp=Math.round(d.hp*0.92);d.atk=Math.round(d.atk*0.92);if(d.mag)d.mag=Math.round(d.mag*0.92);if(d.brd)d.brd=Math.round(d.brd*0.92);}
 /* ---- Ver 0.1.232：深層の強敵 13 体（ユーザーの決定 2026-11-26。絵は Codex の deep_elites_24x24_v1・2026-11-27 採用）----
    51〜99F（ボスの階・75F・100F・超モンスターハウスの中はのぞく）に、まれに出る。1 つの階に強敵は 1 体まで（七色の幻獣は別）。
    強さは、その階に出るふつうの敵のうち HP がいちばん多い敵（eliteRef）をもとに、出たときに決める（下の表の hp・atk・def は 51F のときの見本・図鑑用）。
@@ -2894,9 +2907,12 @@ function createItem(key,tier){
 }
 // 種類ごとの出やすさ [種類, 浅い階, 深い階]（深い階ほど食料が増える）
 const ITEMCAT=[['weapon',9,9],['shield',9,9],['herb',22,22],['scroll',20,19],['staff',8,8],['bag',4,3],['food',12,16],['gold',14,14],['ring',4,5],['shard',0.3,0.6],['arrow',7,6]];
+// Ver 0.1.258：難しさの調整「案D」。29F までは「草」の出やすさ 22 → 26、草の中の薬草の重み 30 → 36（床・店・敵のドロップ。30F より深い階は今までどおり）
+const EASYF=29,EASYHERBCAT=26,EASYHERBW=36;
 function randomItemKey(){
-  const k=depthK(),cat=wpick(ITEMCAT.map(([c,a,b])=>[c,a+(b-a)*k]));
-  const pool=[];for(const k in ITEMS){const d=ITEMS[k];if(d.cat===cat&&d.w&&(d.f||1)<=G.floor)pool.push([k,d.w]);}
+  const easy=G&&G.floor<=EASYF;
+  const k=depthK(),cat=wpick(ITEMCAT.map(([c,a,b])=>[c,easy&&c==='herb'?EASYHERBCAT:a+(b-a)*k]));
+  const pool=[];for(const k in ITEMS){const d=ITEMS[k];if(d.cat===cat&&d.w&&(d.f||1)<=G.floor)pool.push([k,easy&&k==='herb'?EASYHERBW:d.w]);}
   return wpick(pool);
 }
 /* ================= レア度 ================= */
@@ -6222,12 +6238,14 @@ function gotFx(it){ // 拾ったときの演出（レア度5段階）
 }
 // Ver 0.1.197：罠のダメージでは眠りから起こさない（noWake）
 function triggerTrap(t){return noWake(()=>triggerTrap0(t));}
+// Ver 0.1.258：難しさの調整「案D」。地雷は 20F までは、いまの HP の 1/4（前は 1/2。少なくとも 5 は同じ）。21F からは今までどおり 1/2
+const MINEEASYF=20;
 function triggerTrap0(t){
   if(ringIs('rtrap')||ringIs('lring')){t.known=true;msg(TRAPS[t.type]+'がある。腕輪の力で作動しなかった','info');return;}
   const was=t.known;t.known=true;msg(TRAPS[t.type]+'を踏んだ！','bad');sfx('trap');
   switch(t.type){
     case'pit':damagePlayer(5,'落とし穴');if(!G.over){msg('下の階へ落ちてしまった！','bad');G.after=()=>nextFloor();}break;
-    case'mine':{const d=Math.max(5,Math.floor(P.hp/2));fx([[P.x,P.y]],'rgba(255,160,40,0.7)');msg('爆発！ '+d+'のダメージ','bad');damagePlayer(d,'地雷');
+    case'mine':{const d=Math.max(5,Math.floor(P.hp*(G.floor<=MINEEASYF?0.25:0.5)));fx([[P.x,P.y]],'rgba(255,160,40,0.7)');msg('爆発！ '+d+'のダメージ','bad');damagePlayer(d,'地雷');
       for(const m of G.mons.slice())if(m.kind==='mon'&&cheb(m,P)===1)dmgMon(m,20,P);break;}
     case'sleep':if(gWard('眠り'))break;P.sleep=5;msg('眠ってしまった…','bad');break;
     case'arrow':msg('毒矢が刺さった！ 5のダメージ','bad');damagePlayer(5,'毒矢');if(P.str>1&&!statusImmune()&&!gWard('毒')){P.str--;msg('力が下がった…','bad');}break;
