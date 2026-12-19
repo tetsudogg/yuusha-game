@@ -479,7 +479,8 @@ body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family
 .pc .nm{font-size:13px}.pc .sub{font-size:11px;color:var(--dim)}
 .pc .bar{width:120px}
 #loghud{position:absolute;left:12px;bottom:12px;width:600px;padding:6px 12px;font-size:14px;line-height:1.6;min-height:40px}
-#loghud div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:1px 1px 0 #000}
+/* Ver 0.1.260：長い文（セリフなど）を「…」で切らずに、折り返して全部出す（スマホ縦で続きが読めなかった） */
+#loghud div{white-space:normal;overflow-wrap:anywhere;text-shadow:1px 1px 0 #000}
 #loghud .o1{opacity:.45}#loghud .o2{opacity:.7}
 #equiphud{position:absolute;right:12px;bottom:12px;padding:6px 12px;font-size:13px;line-height:1.55;min-width:250px}
 #equiphud .eq{display:flex;align-items:center;gap:6px}
@@ -1068,7 +1069,7 @@ body.mob .menu .mx .mpor{height:130px}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const GAMEVER='Ver 0.1.258'; // タイトル画面の右下に表示（更新のたびに上げる）
+const GAMEVER='Ver 0.1.260'; // タイトル画面の右下に表示（更新のたびに上げる）
 // タイトルの版の近くに出す、更新の日付と知らせ（Ver 0.1.223・ユーザーの依頼）。版ごとに書きかえる
 // Ver 0.1.227：更新のお知らせの一覧（ユーザーの文。新しいものが上）。タイトルの「詳細を見る」で出す。版ごとに上に足す
 const GAMENEWS_LIST=[
@@ -6154,9 +6155,37 @@ function endTurn(){
   computeVisible();
   mhTick();smhTick();chestTick();bossLeash();
   if((ringIs('rsleep')||statusImmune())&&(P.sleep>0||P.conf>0)){P.sleep=0;P.conf=0;msg(statusImmune()?'魔王の加護で、すぐに正気に戻った':'腕輪の力で、すぐに正気に戻った','info');}
+  // Ver 0.1.259：序盤の仕組みに初めて出会ったときの短い説明（1回だけ）
+  firstHints();
   if(P.sleep>0){busy=true;setTimeout(sleepStep,140);}
   // Ver 0.1.226：祟り（ジュリーの謎の祈り）：ラズも動けない。眠りと同じように、ターンだけが自動で進む（止まったままにならない）
   else if(P.curse>0){busy=true;setTimeout(curseStep,140);}
+}
+/* ---- Ver 0.1.259：はじめて出会う仕組みの説明（品質チェック 2026-12-15 の指摘 2・ユーザーの承認 2026-12-16）
+   正体不明の道具・ワナ・仲間になる人・店・眠り・混乱に初めて出会ったとき、記録に1回だけ短い説明を出す。文は仮。
+   記録の欄は1行が長いと切れるので、スマホ縦でも読めるように短い2行に分ける。
+   出したものは村の記録 VS.seenHints にしまう（2回目からは出さない）。テスト用の冒険では村の記録に残さない（G.hintSeen だけ）。 */
+const FIRSTHINTS=[
+ {k:'unknown',ok:()=>P.inv.some(i=>!isKnown(i.key)),t:['ヒント：草・巻物・杖は、はじめは正体不明。','使うか、識別すると正体がわかる。']},
+ {k:'trap',ok:()=>G.traps.some(t=>t.known),t:['ヒント：床にはワナがかくれていることがある。','見つけたワナは床に出るので、よけて通ろう。']},
+ {k:'npc',ok:()=>G.mons.some(n=>n.kind==='npc'),t:['ヒント：仲間になってくれる人がいるかも。','見つけたら、その人の方へ進むと話せる。']},
+ {k:'shop',ok:()=>!!G.shop,t:['ヒント：店の品物は、拾って店を出るときに払う。','持ち物を店の床に置くと、売ることもできる。']},
+ {k:'sleep',ok:()=>P.sleep>0,t:['ヒント：眠っているあいだは動けない。','少しすると、目が覚める。']},
+ {k:'conf',ok:()=>P.conf>0,t:['ヒント：混乱すると、思った方へ進めないことがある。','少しするか、薬草を飲むと治る。']}];
+function hintSeen(k){return!!((G.hintSeen&&G.hintSeen[k])||(!G.test&&VS&&Array.isArray(VS.seenHints)&&VS.seenHints.includes(k)));}
+function firstHints(){
+  if(!G||G.over||G.village)return;
+  let save=false;
+  for(const h of FIRSTHINTS){
+    if(hintSeen(h.k))continue;
+    let hit=false;try{hit=h.ok();}catch(e){}
+    if(!hit)continue;
+    for(const t of h.t)msg(t,'info');
+    if(!G.hintSeen)G.hintSeen={};
+    G.hintSeen[h.k]=true;
+    if(!G.test&&VS){if(!Array.isArray(VS.seenHints))VS.seenHints=[];VS.seenHints.push(h.k);save=true;}
+  }
+  if(save)try{saveVillage();}catch(e){}
 }
 function skTimers(){ // 必殺技の効果の残りターン（敵が動いたあとに1減る）
   if(G.kongo>0){G.kongo--;if(!G.kongo)msg('金剛の結界が消えた','info');}
@@ -6292,6 +6321,7 @@ function nextFloor(){
   if(G.shop)msg('このフロアには店があるようだ','gold');
   // Ver 0.1.232：深層の強敵がいる階
   eliteFloorMsg();
+  firstHints();
   render();
 }
 
@@ -8936,7 +8966,12 @@ function showHelp(){
 /* ================= スマホ（タッチ操作） ================= */
 const MOB=(()=>{try{const v=new URLSearchParams(location.search).get('mobile');if(v==='1')return true;if(v==='0')return false;}catch(e){}
   try{const v=localStorage.getItem('public_game_mob');if(v==='1')return true;if(v==='0')return false;}catch(e){}
-  try{return matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches;}catch(e){return false;}})();
+  // Ver 0.1.260：ペンつきのスマホなどは「細かいポインターもある」と答えるので、パソコンの画面になり、縦の画面で導入のセリフが切れていた。
+  // 指でさわる画面で、画面の短い辺が 600 以下なら、スマホとして扱う（タブレット＋マウス・タッチつきのノートパソコンは今までどおり）
+  try{const coarse=matchMedia('(pointer:coarse)').matches,fine=matchMedia('(any-pointer:fine)').matches;
+    if(coarse&&!fine)return true;
+    const sc=window.screen,short=sc?Math.min(sc.width||0,sc.height||0):0;
+    return(coarse||matchMedia('(any-pointer:coarse)').matches)&&short>0&&short<=600;}catch(e){return false;}})();
 let ORI='pc',VSC=1,MINIY=12,PADSIDE=0,STX=1,STY=1;
 function viewportSize(){
   const v=window.visualViewport;
