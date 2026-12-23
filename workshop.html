@@ -128,7 +128,7 @@
   st.stale = function () { try { if (ls.getItem(PREFIX + EPOCH) !== st.epoch) { st.reset = true; return true; } return !!st.reset; } catch (e) { return true; } };
   // ---- テストの村の用意（ふだんの記録は使わない。作りものだけ）
   // 素材の一覧：ビルドが、今の錬成の表にある核・形・触媒の ID を入れる（build_main_trial.js の wtestContextTag）
-  var MATS = ["core_fire_crystal","core_ice_shard","core_thunder_horn","core_venom_sac","core_frost_lily","core_lullaby_spore","core_seal_ink","core_healing_dew","core_purifying_salt","core_guardian_stone","core_iron_bark","core_storm_coil","form_broken_spear","form_hunting_feather","form_ember_jar","form_fan_plume","form_shield_fragment","form_magic_cloth","form_halo_ring","form_ally_charm","form_wide_banner","form_star_lens","cat_ember_ash","cat_frost_bell","cat_spark_wire","cat_warm_down","cat_fairy_dust","cat_bat_wing","cat_hunter_fang","cat_quiet_moss","cat_lens_focus","cat_scatter_sand","cat_mirror_scale","cat_golem_fragment"];
+  var MATS = ["core_fire_crystal","core_ice_shard","core_thunder_horn","core_venom_sac","core_frost_lily","core_lullaby_spore","core_seal_ink","core_healing_dew","core_purifying_salt","core_guardian_stone","core_iron_bark","core_storm_coil","core_void_crystal","form_broken_spear","form_hunting_feather","form_ember_jar","form_fan_plume","form_shield_fragment","form_magic_cloth","form_halo_ring","form_ally_charm","form_wide_banner","form_star_lens","cat_ember_ash","cat_frost_bell","cat_spark_wire","cat_warm_down","cat_fairy_dust","cat_bat_wing","cat_hunter_fang","cat_quiet_moss","cat_lens_focus","cat_scatter_sand","cat_mirror_scale","cat_golem_fragment","cat_long_wick","cat_ghost_cloth","cat_echo_stone","cat_slime_core","cat_mana_sponge"];
   var TARGET = 30;
   st.target = TARGET; st.materials = MATS;
   function village() {
@@ -2593,7 +2593,7 @@ header.top.mof-skill-head { display: flex; align-items: center; }
 <span id="creator-wrap"><label>作成者 <select id="creator"><option value="rizel">リゼル</option><option value="sevran">セヴラン</option></select></label></span>
 <div id="trial" data-active="core"></div>
 </main>
-<section id="mtw-book" class="view mtw-book" role="tabpanel" aria-labelledby="mtw-tab-book" hidden><h2 class="view-title" id="mtw-book-title" tabindex="-1">魔導書 <span id="mtw-book-count2"></span></h2><p id="mtw-book-info" class="mtw-book-info"></p><ul id="mtw-book-list" class="book-list mtw-book-list"></ul><div id="mtw-book-detail" class="detail mtw-book-detail" hidden></div></section><section id="mtw-lab" class="view mtw-book mtw-lab" role="tabpanel" aria-labelledby="mtw-tab-lab" hidden><h2 class="view-title" id="mtw-lab-title" tabindex="-1">実験場</h2><p id="mtw-lab-info" class="mtw-book-info"></p><div id="mtw-lab-head" class="mtw-lab-head"></div><div id="mtw-lab-board" class="mtw-lab-board"></div></section><section id="mtw-settings" class="view mtw-book mtw-settings" role="tabpanel" aria-labelledby="mtw-tab-settings" data-ver="Ver 0.1.266" hidden><h2 class="view-title" id="mtw-settings-title" tabindex="-1">設定</h2><div id="mtw-settings-body"></div></section>
+<section id="mtw-book" class="view mtw-book" role="tabpanel" aria-labelledby="mtw-tab-book" hidden><h2 class="view-title" id="mtw-book-title" tabindex="-1">魔導書 <span id="mtw-book-count2"></span></h2><p id="mtw-book-info" class="mtw-book-info"></p><ul id="mtw-book-list" class="book-list mtw-book-list"></ul><div id="mtw-book-detail" class="detail mtw-book-detail" hidden></div></section><section id="mtw-lab" class="view mtw-book mtw-lab" role="tabpanel" aria-labelledby="mtw-tab-lab" hidden><h2 class="view-title" id="mtw-lab-title" tabindex="-1">実験場</h2><p id="mtw-lab-info" class="mtw-book-info"></p><div id="mtw-lab-head" class="mtw-lab-head"></div><div id="mtw-lab-board" class="mtw-lab-board"></div></section><section id="mtw-settings" class="view mtw-book mtw-settings" role="tabpanel" aria-labelledby="mtw-tab-settings" data-ver="Ver 0.1.271" hidden><h2 class="view-title" id="mtw-settings-title" tabindex="-1">設定</h2><div id="mtw-settings-body"></div></section>
 <script>
 'use strict';
 // 魔法錬成 Stage 0：乱数・ハッシュ・正規化 JSON
@@ -4718,6 +4718,7 @@ header.top.mof-skill-head { display: flex; align-items: center; }
     {"id": "core_guardian_stone", "slot": "core", "name": "守護石", "description": "防御（受けるダメージを減らす）が主", "element": "none", "roles": {"defense": 80, "heal": 20}, "effects": {"defense": "barrier", "heal": "heal"}},
     {"id": "core_iron_bark", "slot": "core", "name": "鉄樹の皮", "description": "防御力アップ（防御の別の経路）", "element": "none", "roles": {"defense": 80, "status": 20}, "effects": {"defense": "def_up", "status": "atk_down"}},
     {"id": "core_storm_coil", "slot": "core", "name": "嵐の渦芯", "description": "雷の攻撃の追加経路（範囲の形と組みやすい）", "element": "thunder", "roles": {"attack": 80, "status": 20}, "effects": {"attack": "damage", "status": "status_shock"}},
+    {"id": "core_void_crystal", "slot": "core", "name": "虚空の結晶", "description": "無属性の攻撃が主・封印が副", "element": "none", "roles": {"attack": 80, "status": 20}, "effects": {"attack": "damage", "status": "status_seal"}},
     {"id": "form_broken_spear", "slot": "form", "name": "折れた槍の穂先", "description": "既存。方向に飛ぶ弾", "legacyId": "form_broken_spear", "archetypes": {"bolt_dir_single": 80, "bolt_dir_line_pierce": 20}},
     {"id": "form_hunting_feather", "slot": "form", "name": "狩人の羽根", "description": "個体を選ぶ追尾の弾", "archetypes": {"bolt_unit_homing": 80, "bolt_dir_single": 20}},
     {"id": "form_ember_jar", "slot": "form", "name": "火種の壺", "description": "地点のまわり 3×3", "archetypes": {"direct_point_r1": 80, "direct_unit_single": 20}},
@@ -6280,7 +6281,7 @@ header.top.mof-skill-head { display: flex; align-items: center; }
 </script>
 <script>
 'use strict';
-// 新方式（v2）の試作画面：39 素材を 3 枠で選び、R2 の predict() の最終結果の予測を見る（R3A・2026-11-09 R3A_AUTHORIZATION.md）
+// 新方式（v2）の試作画面：40 素材を 3 枠で選び、R2 の predict() の最終結果の予測を見る（R3A・2026-11-09 R3A_AUTHORIZATION.md）
 // R3Bでは一時的な錬成と鑑定も行う。試験盤で発動する。保存はしない。旧の工房・保存には触らない。素材と確率は R2 のモジュールから読む（コピーしない）。
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -6752,7 +6753,7 @@ header.top.mof-skill-head { display: flex; align-items: center; }
       back.addEventListener('click', function () { if (o.onBack) o.onBack(); });
       head.appendChild(back);
       host.appendChild(head);
-      host.appendChild(el('p', { class: 'v2-trial-note', role: 'note' }, 'ここは「39 種の素材を選んで、できる魔法の確率を見る」ための試作です。この画面では試作の錬成と鑑定ができます。試験盤で発動できます。「この魔法を保存」を押した魔法だけ、このブラウザの中に残ります（試験盤の HP・ターンなどは残りません）。保存した魔法は、村の迷宮の入口の「仲間の技・魔法のセット」で仲間にセットすると、迷宮で使えます。素材は全部最初から選べて、減りません。'));
+      host.appendChild(el('p', { class: 'v2-trial-note', role: 'note' }, 'ここは「40 種の素材を選んで、できる魔法の確率を見る」ための試作です。この画面では試作の錬成と鑑定ができます。試験盤で発動できます。「この魔法を保存」を押した魔法だけ、このブラウザの中に残ります（試験盤の HP・ターンなどは残りません）。保存した魔法は、村の迷宮の入口の「仲間の技・魔法のセット」で仲間にセットすると、迷宮で使えます。素材は全部最初から選べて、減りません。'));
       var fl = el('div', { class: 'v2-filters' });
       fl.appendChild(selectOpts(IC ? '核の魔法の種類' : '核の役割', 'role', Object.keys(LB.L.role).map(function (k) { return [k, LB.L.role[k]]; })));
       // Ver 0.1.203：絞り込みの「なし」は「絞り込まない」とまちがえやすいので「無属性」と書く（中身は同じ none）
@@ -12412,7 +12413,9 @@ header.top.mof-skill-head { display: flex; align-items: center; }
     core_purifying_salt: { name: '清めの塩', rarity: 'rare', main: 'heal', sub: 'regen' },
     core_guardian_stone: { name: '守護石', rarity: 'uncommon', main: 'barrier', sub: 'heal' },
     core_iron_bark: { name: '鉄樹の皮', rarity: 'uncommon', main: 'def_up', sub: 'status:atk_down' },
-    core_storm_coil: { name: '嵐の渦芯', rarity: 'rare', main: 'attack:thunder', sub: 'status:shock' }
+    core_storm_coil: { name: '嵐の渦芯', rarity: 'rare', main: 'attack:thunder', sub: 'status:shock' },
+    // Ver 0.1.271（ユーザーの決定 2026-12-23。名前・珍しさは仮）：無属性の攻撃が生まれる、ただ 1 つの核
+    core_void_crystal: { name: '虚空の結晶', rarity: 'epic', main: 'attack:none', sub: 'status:seal' }
   };
   // 形のキー → 届き方・範囲（第 2A の範囲キー）
   var SHAPES = {
@@ -12433,7 +12436,8 @@ header.top.mof-skill-head { display: flex; align-items: center; }
     form_wide_banner: { name: '大旗の切れ端', rarity: 'rare', main: 'self_r2', sub: 'point_r1', bonus: { slot1IfCandidate: 5 } },
     form_star_lens: { name: '星見のレンズ', rarity: 'epic', main: 'visible', sub: 'self_r2', bonus: { slot2: 5 } }
   };
-  // 触媒（機能の区分。名前のないものは ID なし。旧の 5 つ〈スライムの核・ゴーストの布・反響石・長い灯芯・魔力の海綿〉は新しい一覧にない）
+  // 触媒（機能の区分。名前のないものは ID なし）
+  // Ver 0.1.270（ユーザーの決定 2026-12-23）：旧の 5 つ〈スライムの核・ゴーストの布・反響石・長い灯芯・魔力の海綿〉にも、新しい効き目を付けた
   var CATALYSTS = {
     cat_ember_ash: { name: '燃えさしの灰', rarity: 'rare', feature: 'added:status:burn' },
     cat_frost_bell: { name: '霜の鈴', rarity: 'rare', feature: 'added:status:chill' },
@@ -12446,9 +12450,14 @@ header.top.mof-skill-head { display: flex; align-items: center; }
     cat_lens_focus: { name: '集光の水晶', rarity: 'rare', feature: 'adjust:focus' },
     cat_scatter_sand: { name: '散り砂', rarity: 'rare', feature: 'adjust:spread' },
     cat_mirror_scale: { name: '鏡の鱗', rarity: 'epic', feature: 'wall:mirror' },
-    cat_golem_fragment: { name: 'ゴーレムの破片', rarity: 'epic', feature: 'wall:resist_physical' }
+    cat_golem_fragment: { name: 'ゴーレムの破片', rarity: 'epic', feature: 'wall:resist_physical' },
+    cat_long_wick: { name: '長い灯芯', rarity: 'rare', feature: 'added:regen' },
+    cat_ghost_cloth: { name: 'ゴーストの布', rarity: 'rare', feature: 'added:status:slow' },
+    cat_echo_stone: { name: '反響石', rarity: 'epic', feature: 'added:status:confuse' },
+    cat_slime_core: { name: 'スライムの核', rarity: 'rare', feature: 'wall:resist_element' },
+    cat_mana_sponge: { name: '魔力の海綿', rarity: 'epic', feature: 'wall:resist_magic' }
   };
-  var LEGACY_CATALYSTS_NOT_IN_NEW_LIST = ['cat_slime_core', 'cat_ghost_cloth', 'cat_echo_stone', 'cat_long_wick', 'cat_mana_sponge'];
+  var LEGACY_CATALYSTS_NOT_IN_NEW_LIST = [];
   // 核 80%・副 20%
   function drawMainEffect(stream, coreId) {
     if (typeof coreId !== 'string' || !own(CORES, coreId)) return fail('CORE_UNKNOWN', coreId);
@@ -12559,6 +12568,7 @@ header.top.mof-skill-head { display: flex; align-items: center; }
     return { ok: true, count: s2.hit ? 2 : 1, traces: traces };
   }
   // 壁の性質（壁のときだけ）。source：'mirror'・'resist_physical'（ゴーレム）・'resist_magic'・'resist_element:<fire|ice|thunder>'（名前のない触媒は種類で渡す）
+  // Ver 0.1.270：'resist_element'（スライムの核。30%・炎／氷／雷は同じ割合）・'resist_magic' は魔力の海綿で 50%（ユーザーの決定。前は 20%）
   var ELEMENTS = ['fire', 'ice', 'thunder'];
   function drawWallTraits(stream, source, delivery, maker) {
     if (delivery !== 'wall') return { ok: true, applied: false, traits: [], reason: 'not_wall', traces: [] };
@@ -12574,11 +12584,16 @@ header.top.mof-skill-head { display: flex; align-items: center; }
       return { ok: true, applied: true, traits: traits, traces: traces };
     }
     var base = null, key = source;
-    if (source === 'resist_physical' || source === 'resist_magic') base = 20;
+    if (source === 'resist_physical') base = 20;
+    else if (source === 'resist_magic') base = 50;
+    else if (source === 'resist_element') base = 30;
     else if (typeof source === 'string' && /^resist_element:(fire|ice|thunder)$/.test(source)) base = 30;
     if (base === null) return fail('WALL_SOURCE', source);
     var r = chance(stream, 'wall_resist', base + sev); if (!r.ok) return r; traces.push(r.trace);
-    if (r.hit) traits.push(key);
+    if (r.hit && source === 'resist_element') {
+      var ek = weighted(stream, 'wall_resist_element_kind', ELEMENTS.map(function (e) { return { key: 'resist_element:' + e, weight: 1 }; }));
+      if (!ek.ok) return ek; traces.push(ek.trace); traits.push(ek.key);
+    } else if (r.hit) traits.push(key);
     return { ok: true, applied: true, traits: traits, traces: traces };
   }
 
@@ -13003,7 +13018,7 @@ header.top.mof-skill-head { display: flex; align-items: center; }
     if (cat && (cat.feature === 'trait:homing' || cat.feature === 'trait:pierce') && !own(input, 'catalystTraitRate')) undecided.push('catalyst_trait_rate_undecided:' + rec.catalyst);
     var wallSource = null;
     if (cat && cat.feature === 'wall:mirror') wallSource = 'mirror';
-    else if (cat && cat.feature === 'wall:resist_physical') wallSource = 'resist_physical';
+    else if (cat && /^wall:resist_/.test(cat.feature)) wallSource = cat.feature.slice(5);
     if (own(input, 'wallTraitSource')) wallSource = input.wallTraitSource;
     if (wallSource !== null) {
       var wt = S.drawWallTraits(st, wallSource, delivery, maker); if (!wt.ok) return stop(wt);
@@ -13586,15 +13601,17 @@ header.top.mof-skill-head { display: flex; align-items: center; }
   var CORE_ADDED = {
     core_fire_crystal: ['status:burn'], core_ice_shard: ['status:chill'], core_thunder_horn: ['status:shock'], core_venom_sac: ['status:poison'],
     core_frost_lily: ['status:chill'], core_lullaby_spore: ['status:sleep', 'status:confuse'], core_seal_ink: ['status:seal', 'status:atk_down'],
-    core_healing_dew: [], core_purifying_salt: ['cure'], core_guardian_stone: [], core_iron_bark: [], core_storm_coil: ['status:shock']
+    core_healing_dew: [], core_purifying_salt: ['cure'], core_guardian_stone: [], core_iron_bark: [], core_storm_coil: ['status:shock'],
+    core_void_crystal: ['status:seal']
   };
   // 触媒の追加候補（各重み 4。妖精の粉は解除 4・蘇生 1）。ぬくもりの綿毛の守りは、主体の異なる追加防御の採点が未決なので、初期は回復だけ
   var CATALYST_ADDED = {
     cat_ember_ash: [['status:burn', 4]], cat_frost_bell: [['status:chill', 4]], cat_spark_wire: [['status:shock', 4]],
-    cat_warm_down: [['heal', 4]], cat_fairy_dust: [['cure', 4], ['revive', 1]]
+    cat_warm_down: [['heal', 4]], cat_fairy_dust: [['cure', 4], ['revive', 1]],
+    cat_long_wick: [['regen', 4]], cat_ghost_cloth: [['status:slow', 4]], cat_echo_stone: [['status:confuse', 4]]
   };
   // 追加向け（60/20）の触媒。ほかは通常（30/10）
-  var ADDED_PROFILE_CATALYSTS = ['cat_ember_ash', 'cat_frost_bell', 'cat_spark_wire', 'cat_warm_down', 'cat_fairy_dust'];
+  var ADDED_PROFILE_CATALYSTS = ['cat_ember_ash', 'cat_frost_bell', 'cat_spark_wire', 'cat_warm_down', 'cat_fairy_dust', 'cat_long_wick', 'cat_ghost_cloth', 'cat_echo_stone'];
   // 解除・蘇生の候補の主体の係数（候補の重みに 1 回だけ掛ける）
   var CURE_REVIVE_FACTOR = { heal: 4, defense: 3, status: 2, attack: 1 };
   var CATALYST_TRAIT_RATE = 60, SEVRAN_TRAIT_BONUS = 5;
@@ -13625,7 +13642,7 @@ header.top.mof-skill-head { display: flex; align-items: center; }
       var usable = function (pred) { return mains.some(function (mk) { var cm = compatMap(mk); return shapes.some(function (sh) { return cm[sh] && pred(sh); }); }); };
       var f = cat.feature;
       if ((f === 'trait:homing' || f === 'trait:pierce') && !usable(function (sh) { return sh === 'bolt_single'; })) return fail('CATALYST_NOT_APPLICABLE', { catalyst: recipe.catalyst, why: 'no_bolt' });
-      if ((f === 'wall:mirror' || f === 'wall:resist_physical') && !usable(function (sh) { return sh === 'wall_point'; })) return fail('CATALYST_NOT_APPLICABLE', { catalyst: recipe.catalyst, why: 'no_wall' });
+      if (/^wall:/.test(f) && !usable(function (sh) { return sh === 'wall_point'; })) return fail('CATALYST_NOT_APPLICABLE', { catalyst: recipe.catalyst, why: 'no_wall' });
       if (f === 'adjust:focus' && !usable(function (sh) { var a = S.TABLES.SHAPES[sh]; return a.delivery !== 'wall' && a.delivery !== 'mist' && ['r1', 'r2', 'visible'].indexOf(a.area) >= 0; })) return fail('CATALYST_NOT_APPLICABLE', { catalyst: recipe.catalyst, why: 'no_focus' });
       if (f === 'adjust:spread' && !usable(function (sh) { var a = S.TABLES.SHAPES[sh]; return a.delivery !== 'wall' && a.delivery !== 'mist' && ['single', 'r1', 'r2'].indexOf(a.area) >= 0 && !a.trait; })) return fail('CATALYST_NOT_APPLICABLE', { catalyst: recipe.catalyst, why: 'no_spread' });
     }
@@ -13964,7 +13981,7 @@ header.top.mof-skill-head { display: flex; align-items: center; }
   var SHAPE = { bolt_single: '弾（単体）', bolt_pierce: '貫通弾（直線）', bolt_homing: '追尾弾', point_r1: '場所（3×3）', direct_single: '直接（単体）', fan: '前方の扇', wall_point: '壁（1 マス）',
     self_r1: '唱える仲間のまわり（3×3）', mist_point_r1: '場所の霧（3×3）', mist_self_r1: '唱える仲間のまわりの霧（3×3）', self_r2: '唱える仲間のまわり（5×5）', visible: '見えている全体' };
   var AREA = { single: '1 体', r1: '3×3', r2: '5×5', visible: '視界の中', line: '直線', fan3: '前方の扇' };
-  var ELEM = { fire: '炎', ice: '氷', thunder: '雷', poison: '毒' };
+  var ELEM = { fire: '炎', ice: '氷', thunder: '雷', poison: '毒', none: '無属性' };
   var RARITY = { common: 'コモン', uncommon: 'アンコモン', rare: 'レア', epic: 'エピック', legendary: 'レジェンド' };
   var SUBJECT = { attack: '攻撃', status: '状態', heal: '回復', defense: '防御' };
   function own(o, k) { return o !== null && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k); }
@@ -14305,10 +14322,23 @@ function mofResolveBroken(choice) {
     FORM_NOT_IN_NEW_TABLE: 'この形は、今の錬成では使えません'
   };
   function why(r) { return WHY[r && r.code] || (r && /^GENERATE_INCOMPLETE/.test(r.code) ? '今回は魔法がまとまりませんでした（評価の決まっていない強さ）。もう一度お試しください' : '作れない組み合わせです'); }
-  var MAIN_JA = function (k) { if (/^attack:/.test(k)) return ({ fire: '炎', ice: '氷', thunder: '雷', poison: '毒' }[k.split(':')[1]] || '') + 'の攻撃'; if (/^status:/.test(k)) return NL.EFF[k.split(':')[1]] || k; return NL.EFF[k] || k; };
+  var MAIN_JA = function (k) { if (/^attack:/.test(k)) return ({ fire: '炎', ice: '氷', thunder: '雷', poison: '毒', none: '無属性' }[k.split(':')[1]] || '') + 'の攻撃'; if (/^status:/.test(k)) return NL.EFF[k.split(':')[1]] || k; return NL.EFF[k] || k; };
   var FEATURE_JA = { 'added:status:burn': '追加の火傷が付きやすい', 'added:status:chill': '追加の凍えが付きやすい', 'added:status:shock': '追加のしびれが付きやすい', 'added:heal_or_barrier': '追加の回復が付きやすい',
     'added:cure': '追加の解除（まれに蘇生）が付きやすい', 'trait:homing': '弾に追尾が付くことがある', 'trait:pierce': '弾に貫通が付くことがある', 'adjust:need': '必要なたまりが少し減ることがある',
-    'adjust:focus': '範囲が 1 段せまくなることがある', 'adjust:spread': '範囲が 1 段ひろくなることがある', 'wall:mirror': '壁に反射（まれに耐性）が付くことがある', 'wall:resist_physical': '壁に物理耐性が付くことがある' };
+    'adjust:focus': '範囲が 1 段せまくなることがある', 'adjust:spread': '範囲が 1 段ひろくなることがある', 'wall:mirror': '壁に反射（まれに耐性）が付くことがある', 'wall:resist_physical': '壁に物理耐性が付くことがある',
+    'added:regen': '追加の継続回復が付きやすい', 'added:status:slow': '追加の鈍足が付きやすい', 'added:status:confuse': '追加の混乱が付きやすい',
+    'wall:resist_element': '壁に属性耐性（炎・氷・雷のどれか）が付くことがある', 'wall:resist_magic': '壁に魔法耐性が付きやすい' };
+  // Ver 0.1.270：素材カードの説明とアイコンを、今の錬成の表に合わせる（前は旧方式の文のままで、効くのに「現在は変化なし」と出る触媒があった）。
+  // v2-icons.js の material が、これがあるときだけ使う（正式の工房だけ）。形はカードの文が今も合うので、壁の範囲（1 マス）だけ直す
+  var CARD_CHIP = { 'added:status:burn': ['effect-status_burn'], 'added:status:chill': ['effect-status_chill'], 'added:status:shock': ['effect-status_shock'], 'added:heal_or_barrier': ['effect-heal'], 'added:cure': ['effect-cure'],
+    'trait:homing': ['trait-homing'], 'trait:pierce': ['trait-pierce'], 'wall:mirror': ['trait-reflect'], 'added:regen': ['effect-regen'], 'added:status:slow': ['effect-status_slow'], 'added:status:confuse': ['effect-status_confuse'] };
+  W.nextMaterialInfo = function (m, old) {
+    var T = S.TABLES, c = T.CORES[m.id], t = T.CATALYSTS[m.id];
+    if (t) return { chips: (CARD_CHIP[t.feature] || (/^wall:/.test(t.feature) ? ['delivery-wall'] : [])).slice(), lines: [FEATURE_JA[t.feature]], noChange: false };
+    if (c) { var w = function (k) { return k === 'attack:none' ? '無属性の攻撃' : /^attack:/.test(k) ? '攻撃' : NL.EFF[k.replace(/^status:/, '')] || k; }; return { chips: old.chips, lines: [w(c.main) + 'が生まれやすい', w(c.sub) + 'になることも'], noChange: false }; }
+    if (m.id === 'form_shield_fragment') return { chips: old.chips.map(function (x) { return x === 'range-wall_line' ? 'range-single' : x; }), lines: old.lines.map(function (l) { return l.replace('壁・壁の列', '壁'); }), noChange: false };
+    return old;
+  };
   function predict(recipe) {
     var ck = GEN.checkRecipe(recipe);
     if (!ck.ok) return { ok: false, code: ck.code, ja: why(ck) };
@@ -15487,7 +15517,9 @@ window.__MW_ICON_SRC={"role-attack":"data:image/webp;base64,UklGRhxAAABXRUJQVlA4
       });
       if (!lines.length) { noChange = true; lines.push(NO_CHANGE); }
     }
-    return { chips: chips.slice(0, 3), lines: lines, noChange: noChange };
+    var info = { chips: chips.slice(0, 3), lines: lines, noChange: noChange };
+    // 正式の工房：今の錬成の表の説明（main-official/workshop-next.js が入れる）
+    return typeof MW.nextMaterialInfo === 'function' ? MW.nextMaterialInfo(m, info) : info;
   }
   // アイコン 1 つ（絵＋名前）。絵がないときも名前は残す（data-missing を付ける）。button にするときは説明を開く
   function chipEl(doc, id, opt) {
@@ -17916,6 +17948,42 @@ function mnDowned(){return allies.filter(c=>c.down>0);}
 
 /* ---------- 効果の適用（確定の中だけ） ---------- */
 function mnRoll(pct){return Math.random()*100<pct;}
+/* Ver 0.1.271：虹色の魔法陣のため、確率で出るユニークスキルの当たりを、演出の前に決めておく（ユーザーの依頼）。
+   決めた数をあとの判定で 1 回だけ使うので、確率は前と同じ。新しい演出が流れるときだけ使う（保存には入れない）。
+   one＝その発動で 1 回だけの判定、er＝侵食（敵ごと）、st＝侵食の前に付く状態（敵ごと・状態ごと）、hit＝虹色にするか */
+let mnPre=null;
+const MNPRE1=['echo','resonance','explosion','balance'];
+function mnUqRoll(rate,t){
+  const p=mnPre;if(!p)return mnRoll(rate);
+  if(t){if(p.er&&p.er.has(t)){const v=p.er.get(t);p.er.delete(t);return v<rate;}return mnRoll(rate);}
+  if(p.one===null)return mnRoll(rate);
+  const v=p.one;p.one=null;return v<rate;
+}
+function mnStRoll(t,s,pct){
+  const m=mnPre&&mnPre.st&&mnPre.st.get(t);
+  if(m&&m[s]!==undefined){const v=m[s];delete m[s];return v<pct;}
+  return mnRoll(pct);
+}
+function mnPreRoll(a,sp,pl){
+  const k=mnUq(sp),R=mnRT(),d=()=>Math.random()*100;if(!k||!pl||!pl.ok)return null;
+  const U=R.UNIQUE[k];
+  if(MNPRE1.indexOf(k)>=0){const one=d();return{one,er:null,st:null,hit:one<U.rate&&(k==='echo'||k==='resonance'||mnVisFoes().length>0)};}
+  if(k!=='erosion')return null;
+  const p={one:null,er:new Map(),st:new Map(),hit:false};
+  for(const t of pl.foes){
+    const v=d(),m={};p.er.set(t,v);p.st.set(t,m);
+    for(const e of sp.effects){if(e.kind!=='status')continue;m[e.status]=d();
+      const r=R.statusRoll(e,a.key,isBoss(t));
+      if(v<U.rate&&r.ok&&m[e.status]<r.chance&&!mnStBlock(t,e.status))p.hit=true;}
+  }
+  return p;
+}
+// その状態が付かない相手か（'immune'＝無効・'resist'＝耐性・''＝付く）
+function mnStBlock(t,s){
+  if(s==='chill'?monElemImmune(t,'ice'):s==='shock'?monElemImmune(t,'bolt'):(s==='burn'||s==='ensho')?monElemImmune(t,'fire'):(s==='poison'||s==='toxic')?monElemImmune(t,'poison'):s==='sleep'?sleepImmune(t):false)return'immune';
+  if((s==='shock'&&isBoss(t)&&t.stunImm>0)||(s==='seal'&&typeof sealResist==='function'&&sealResist(t)))return'resist';
+  return'';
+}
 // 状態：本編のしくみで付ける（無効・耐性・ミスを分ける）。返す値：'applied'|'miss'|'immune'|'resist'
 function mnStatus(t,e,a,refPower,force){
   const R=mnRT();
@@ -17928,7 +17996,7 @@ function mnStatus(t,e,a,refPower,force){
   if(s==='shock'&&boss&&t.stunImm>0){popText(t,'耐性','#c8c0e8');msg(nm+'には、しびれへの耐性がついている','info');return'resist';}
   if(s==='seal'&&typeof sealResist==='function'&&sealResist(t)){popText(t,'耐性','#c8c0e8');msg(nm+'には、封印への耐性がついている','info');return'resist';}
   // force＝ユニークスキル（伝染・侵食・壁）から：確率の判定は呼ぶ側で済んでいる（無効・耐性はここで見る）
-  if(!force&&!mnRoll(r.chance)){popText(t,'ミス','#b8b0d8');return'miss';}
+  if(!force&&!mnStRoll(t,s,r.chance)){popText(t,'ミス','#b8b0d8');return'miss';}
   if(mnX&&!force)mnX.st.push([t,e]);
   if(s==='sleep'){if((t.sleep||0)<900)t.sleep=Math.max(t.sleep||0,r.turns);popText(t,'眠り','#b8a8ff');msg(nm+'は眠った（'+r.turns+'ターン）','good');}
   else if(s==='chill'){t.frz2=Math.max(t.frz2||0,r.turns);popText(t,'凍え',ELEM.ice.col);msg(nm+'は凍えた（'+r.turns+'ターン）','good');}
@@ -18225,7 +18293,7 @@ function mnUqAfter(a,sp,X){
     a.sp=Math.min(cap,(a.sp||0)+gain);
     mnUqSay(a,sp,'相手の魔力を吸い取った（たまり +'+gain+'）');
   }else if(k==='explosion'){
-    if(!mnRoll(U.rate))return;
+    if(!mnUqRoll(U.rate))return;
     const foes=mnVisFoes();if(!foes.length)return;
     const dmg=Math.max(1,Math.round(lv*(U.lvMin+Math.random()*(U.lvMax-U.lvMin))));
     mnUqSay(a,sp,'化学反応が起こった！　見えている敵すべてに '+dmg+' のダメージ');
@@ -18244,7 +18312,7 @@ function mnUqAfter(a,sp,X){
   }else if(k==='erosion'){
     for(const r of perTarget()){
       if(G.over)break;
-      if(!G.mons.includes(r.t)||!(r.t.hp>0)||!mnRoll(U.rate))continue;
+      if(!G.mons.includes(r.t)||!(r.t.hp>0)||!mnUqRoll(U.rate,r.t))continue;
       const pool=U.pool.filter(s=>!mnHasSt(r.t,s));
       if(!pool.length)continue;
       const s=pick(pool);
@@ -18262,7 +18330,7 @@ function mnUqAfter(a,sp,X){
     if(n)mnUqSay(a,sp,'回復の余韻が残った（'+U.turns+'ターン）');
   }else if(k==='balance'){
     const L=X.heal.filter(q=>q[1]>0);
-    if(!L.length||!mnRoll(U.rate))return;
+    if(!L.length||!mnUqRoll(U.rate))return;
     if(!mnVisFoes().length)return;
     mnUqSay(a,sp,'祝福が反転した！');
     for(const[,amt]of L){
@@ -18336,12 +18404,12 @@ function mnCommit(a,sp,choice){
   try{
     // ユニークスキル：唱えている最中の記録（当たった数・付いた状態・回復の量）
     const X={hit:0,st:[],heal:[],ref:0,mul:1};
-    if(uq==='resonance'&&mnRoll(mnRT().UNIQUE.resonance.rate)){X.mul=mnRT().UNIQUE.resonance.mul;mnUqSay(a,sp,'術者と魔法が共鳴した！　威力 '+X.mul+' 倍');if(typeof vfx==='function'){const[cx,cy]=ctr(a);vfx({k:'ring',x:cx,y:cy+8,r:1.6,c:'255,225,140',dur:520});vfx({k:'flash',c:'255,235,170',dur:260});}}
+    if(uq==='resonance'&&mnUqRoll(mnRT().UNIQUE.resonance.rate)){X.mul=mnRT().UNIQUE.resonance.mul;mnUqSay(a,sp,'術者と魔法が共鳴した！　威力 '+X.mul+' 倍');if(typeof vfx==='function'){const[cx,cy]=ctr(a);vfx({k:'ring',x:cx,y:cy+8,r:1.6,c:'255,225,140',dur:520});vfx({k:'flash',c:'255,235,170',dur:260});}}
     mnX=X;
     try{mnApply(a,sp,pl,rv);}finally{mnX=null;}
     if(uq&&uq!=='echo'&&uq!=='resonance')mnUqAfter(a,sp,X);
     // 魔力反響：もう一度（1 回まで・たまりは使わない）。場所や相手は、今の画面で作りなおす（もう唱えられないときは何もしない）
-    if(uq==='echo'&&!G.over&&mnRoll(mnRT().UNIQUE.echo.rate)){
+    if(uq==='echo'&&!G.over&&mnUqRoll(mnRT().UNIQUE.echo.rate)){
       const pl2=mnPlan(a,sp,choice);
       if(pl2.ok){
         mnUqSay(a,sp,'魔法が空間に反響した！');
@@ -18382,6 +18450,8 @@ function mnFxKey(sp){
 function mnFx(a,sp,pl){
   try{
     if(typeof vfx!=='function'||typeof tileC!=='function'||typeof ctr!=='function'||!G)return;
+    // Ver 0.1.269：新しいエフェクト（render/skillfx.js）。絵が読めないとき・壁の魔法は、下の今までの演出
+    if(typeof fxMagicNow==='function'&&fxMagicNow(a,sp,pl))return;
     const k=mnFxKey(sp),F=MNFX[k]||MNFX.none,[x,y]=ctr(a),col=F.c||F.ring||'255,255,255';
     // 唱えた仲間の足元の魔法陣
     vfx({k:'circle',x,y:y+8,r:1.6,c:F.ring||col,spin:1.4,star:true,dur:1100});
@@ -18627,7 +18697,7 @@ function mnConfirm(a,sp,choice){
   render({noSave:true});
 }
 function mnShowSpec(a,sp){
-  const main=sp.effects[0],E={fire:['mc_fire','#ff5a32','#ffc850'],ice:['mc_ice','#5aaaff','#c8f0ff'],thunder:['mc_thunder','#ffdc3c','#fffac8']};
+  const main=sp.effects[0],E={fire:['mc_fire','#ff5a32','#ffc850'],ice:['mc_ice','#5aaaff','#c8f0ff'],thunder:['mc_thunder','#ffdc3c','#fffac8'],none:['mc_dark','#a58cff','#f0e6ff']};
   const v=main.kind==='damage'&&E[main.element]?E[main.element]:sp.subject==='heal'?['mc_heal','#5ae678','#dcffc8']:sp.subject==='defense'?['mc_heal','#7aff9a','#fff6c0']:['mc_dark','#be5aff','#ff78dc'];
   return{t:'magic',key:a.key,c:a.key,s:v[0],col:v[1],col2:v[2],name:sp.name,sub:a.name+'の魔法（試験）',d:SHOWT.magic};
 }
@@ -18638,7 +18708,13 @@ function mnCast(a,sp,choice){
   if(why||!pl.ok){msg(a.name+'は唱えなかった：'+(why||pl.why)+'（たまり・ターンは使っていない）','bad');render();return;}
   const G0=G;
   let done=false;
-  const go=()=>{if(done)return;done=true;if(G!==G0||!G||G.over)return;act(()=>mnCommit(a,sp,choice));};
+  mnPre=null;
+  const go=()=>{if(done)return;done=true;const pre=mnPre;mnPre=null;if(G!==G0||!G||G.over)return;act(()=>{mnPre=pre;try{return mnCommit(a,sp,choice);}finally{mnPre=null;}});};
+  // Ver 0.1.269：カットイン → 魔法陣 → エフェクト（絵が読めないときは、今までの演出）
+  a._fxNew=0;
+  if(typeof fxMagic==='function'&&FXOKAY){
+    try{mnPre=mnPreRoll(a,sp,pl);fxMagicReady(sp,mnPre&&mnPre.hit);showStart(Object.assign(mnShowSpec(a,sp),{t:'cut',d:SHOWT.cut}),()=>fxMagic(a,sp,choice,go));render();}catch(e){go();}
+    return;}
   try{showStart(mnShowSpec(a,sp),go);render();}catch(e){go();}
 }
 
