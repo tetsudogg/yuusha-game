@@ -2593,7 +2593,7 @@ header.top.mof-skill-head { display: flex; align-items: center; }
 <span id="creator-wrap"><label>作成者 <select id="creator"><option value="rizel">リゼル</option><option value="sevran">セヴラン</option></select></label></span>
 <div id="trial" data-active="core"></div>
 </main>
-<section id="mtw-book" class="view mtw-book" role="tabpanel" aria-labelledby="mtw-tab-book" hidden><h2 class="view-title" id="mtw-book-title" tabindex="-1">魔導書 <span id="mtw-book-count2"></span></h2><p id="mtw-book-info" class="mtw-book-info"></p><ul id="mtw-book-list" class="book-list mtw-book-list"></ul><div id="mtw-book-detail" class="detail mtw-book-detail" hidden></div></section><section id="mtw-lab" class="view mtw-book mtw-lab" role="tabpanel" aria-labelledby="mtw-tab-lab" hidden><h2 class="view-title" id="mtw-lab-title" tabindex="-1">実験場</h2><p id="mtw-lab-info" class="mtw-book-info"></p><div id="mtw-lab-head" class="mtw-lab-head"></div><div id="mtw-lab-board" class="mtw-lab-board"></div></section><section id="mtw-settings" class="view mtw-book mtw-settings" role="tabpanel" aria-labelledby="mtw-tab-settings" data-ver="Ver 0.1.274" hidden><h2 class="view-title" id="mtw-settings-title" tabindex="-1">設定</h2><div id="mtw-settings-body"></div></section>
+<section id="mtw-book" class="view mtw-book" role="tabpanel" aria-labelledby="mtw-tab-book" hidden><h2 class="view-title" id="mtw-book-title" tabindex="-1">魔導書 <span id="mtw-book-count2"></span></h2><p id="mtw-book-info" class="mtw-book-info"></p><ul id="mtw-book-list" class="book-list mtw-book-list"></ul><div id="mtw-book-detail" class="detail mtw-book-detail" hidden></div></section><section id="mtw-lab" class="view mtw-book mtw-lab" role="tabpanel" aria-labelledby="mtw-tab-lab" hidden><h2 class="view-title" id="mtw-lab-title" tabindex="-1">実験場</h2><p id="mtw-lab-info" class="mtw-book-info"></p><div id="mtw-lab-head" class="mtw-lab-head"></div><div id="mtw-lab-board" class="mtw-lab-board"></div></section><section id="mtw-settings" class="view mtw-book mtw-settings" role="tabpanel" aria-labelledby="mtw-tab-settings" data-ver="Ver 0.1.278" hidden><h2 class="view-title" id="mtw-settings-title" tabindex="-1">設定</h2><div id="mtw-settings-body"></div></section>
 <script>
 'use strict';
 // 魔法錬成 Stage 0：乱数・ハッシュ・正規化 JSON
@@ -14378,7 +14378,7 @@ function mofResolveBroken(choice) {
   function why(r) { return WHY[r && r.code] || (r && /^GENERATE_INCOMPLETE/.test(r.code) ? '今回は魔法がまとまりませんでした（評価の決まっていない強さ）。もう一度お試しください' : '作れない組み合わせです'); }
   var MAIN_JA = function (k) { if (/^attack:/.test(k)) return ({ fire: '炎', ice: '氷', thunder: '雷', poison: '毒', none: '無属性' }[k.split(':')[1]] || '') + 'の攻撃'; if (/^status:/.test(k)) return NL.EFF[k.split(':')[1]] || k; return NL.EFF[k] || k; };
   var FEATURE_JA = { 'added:status:burn': '追加の火傷が付きやすい', 'added:status:chill': '追加の凍えが付きやすい', 'added:status:shock': '追加のしびれが付きやすい', 'added:heal_or_barrier': '追加の回復が付きやすい',
-    'added:cure': '追加の解除（まれに蘇生）が付きやすい', 'trait:homing': '弾に追尾が付くことがある', 'trait:pierce': '弾に貫通が付くことがある', 'adjust:need': '必要なたまりが少し減ることがある',
+    'added:cure': '追加の解除（まれに蘇生）が付きやすい', 'trait:homing': '弾に追尾が付くことがある', 'trait:pierce': '弾に貫通が付くことがある', 'adjust:need': '必要な技ゲージが少し減ることがある',
     'adjust:focus': '範囲が 1 段せまくなることがある', 'adjust:spread': '範囲が 1 段ひろくなることがある', 'wall:mirror': '壁に反射（まれに耐性）が付くことがある', 'wall:resist_physical': '壁に物理耐性が付くことがある',
     'added:regen': '追加の継続回復が付きやすい', 'added:status:slow': '追加の鈍足が付きやすい', 'added:status:confuse': '追加の混乱が付きやすい',
     'wall:resist_element': '壁に属性耐性（炎・氷・雷のどれか）が付くことがある', 'wall:resist_magic': '壁に魔法耐性が付きやすい',
@@ -16036,7 +16036,7 @@ window.__MTW_STEP_PICK = true;
     // 詳しく見る（はじめは閉じる）：前の詳細の記録は、ここにすべて残す
     var v = ctx.model, det = el('details', 'mof-result-details mbv-more');
     det.appendChild(el('summary', '', '詳しく見る'));
-    det.appendChild(el('p', 'mtw-book-note', 'ここは、作成したときの記録です。育てたあとの今の性能や、仲間ごとのたまりは、村の「仲間の技・魔法のセット」と迷宮の仲間技の画面で確かめてください。'));
+    det.appendChild(el('p', 'mtw-book-note', 'ここは、作成したときの記録です。育てたあとの今の性能や、仲間ごとの技ゲージは、村の「仲間の技・魔法のセット」と迷宮の仲間技の画面で確かめてください。'));
     det.appendChild(el('h4', 'sub', '鑑定（作成したとき）'));
     det.appendChild(el('p', 'mtw-spell-sub', '工房の鑑定名：' + v.title));
     det.appendChild(el('p', '', v.appraisal));
@@ -16055,7 +16055,7 @@ window.__MTW_STEP_PICK = true;
       pair(kv2, r[0] === '消費MP' ? '作成時の魔力（MP）' : r[0], r[1]);
     });
     det.appendChild(kv2);
-    det.appendChild(el('p', 'mtw-book-small', '作成時の魔力は、魔法を作ったときの値です。本編で仲間が唱えるときのたまりとは別です。威力と回復量は基準値です。'));
+    det.appendChild(el('p', 'mtw-book-small', '作成時の魔力は、魔法を作ったときの値です。本編で仲間が唱えるときの技ゲージとは別です。威力と回復量は基準値です。'));
     box.appendChild(det);
   }
   window.__mofBookView = { item: item, detail: detail };
@@ -17885,12 +17885,12 @@ function mnWhyNot(a,sp){
   if(a.sleep>0)return'眠っている';
   if(a.bsk>0)return'バーサク中';
   if(typeof stunned==='function'&&stunned(a))return'動けない';
-  if(G.fixed)return'この階では唱えられない';
+  // Ver 0.1.278：30F・50F・100F・地獄でも唱えられる（ユーザーの決定 2026-12-26。前の「止める」は Claude が入れた仮の止め方だった）。家具・閉まった扉は mnTerrain が通れない所として扱う
   // 決まっていない組み合わせ（敵へ向ける魔法の追加の回復・霧の守り・係数が未決の攻撃の範囲など）は、払う前に止める
   const su=mnRT().supportOf(sp);
   if(!su.ok)return'まだ迷宮で使えない組み合わせ（'+su.code+'）';
   const nd=mnNeed(sp);
-  if((a.sp||0)<nd)return'たまり '+(a.sp||0)+'/'+nd;
+  if((a.sp||0)<nd)return'技ゲージ '+(a.sp||0)+'/'+nd;
   return'';
 }
 
@@ -17920,7 +17920,9 @@ function mnLine(a,x,y){
   return o;
 }
 function mnSight(a,x,y){return mnPathClear(a,linePath(a,{x,y}))||mnPathClear(a,mnLine(a,x,y));}
-function mnFoesIn(cells){return G.mons.filter(m=>isHostile(m)&&m.hp>0&&!(typeof mhDormant==='function'&&mhDormant(m))&&cells.some(c=>c[0]===m.x&&c[1]===m.y));}
+// Ver 0.1.278：魔法の相手になる敵。決まった階で、イベントの戦いが始まる前のボスは外す（イベントの前に倒れないように）
+function mnHostile(m){return isHostile(m)&&!(typeof fixedBossWait==='function'&&fixedBossWait(m));}
+function mnFoesIn(cells){return G.mons.filter(m=>mnHostile(m)&&m.hp>0&&!(typeof mhDormant==='function'&&mhDormant(m))&&cells.some(c=>c[0]===m.x&&c[1]===m.y));}
 function mnMatesIn(cells){return[P].concat(allies).filter(e=>e&&e.hp>0&&!(e.down>0)&&cells.some(c=>c[0]===e.x&&c[1]===e.y));}
 function mnWallsIn(cells){return mnInsList().filter(w=>w.kind==='wall'&&cells.some(c=>c[0]===w.x&&c[1]===w.y));}
 // 弾の道（向き・最大 range）：最初の敵か魔法の壁で止まる（貫通は壁にも当てて進む）。仲間・ラズはすり抜ける。怒っていない相手の所で止まる（当てない）
@@ -17934,7 +17936,7 @@ function mnBoltPath(a,d,range,pierce){
     const w=mnWallAt(x,y);
     if(w){out.walls.push(w);if(!pierce)break;continue;}
     const e=entityAt(x,y);
-    if(e&&e.kind==='mon'){if(!isHostile(e))break;out.foes.push(e);if(!pierce)break;}
+    if(e&&e.kind==='mon'){if(!mnHostile(e))break;out.foes.push(e);if(!pierce)break;}
   }
   return out;
 }
@@ -17972,7 +17974,7 @@ function mnPlan(a,sp,choice){
     if(!G.vis[I(t.x,t.y)])return{ok:false,why:'見えていない'};
     if(sp.traits.indexOf('homing')>=0&&!mnSight(a,t.x,t.y))return{ok:false,why:'見通せない'};
     if(fr&&!(t===P||t.kind==='ally'))return{ok:false,why:'味方をえらぶ'};
-    if(!fr&&!isHostile(t))return{ok:false,why:'敵をえらぶ'};
+    if(!fr&&!mnHostile(t))return{ok:false,why:'敵をえらぶ'};
     if(!(t.hp>0)||t.down>0)return{ok:false,why:'えらべない相手'};
     cells=mnAreaOf(t.x,t.y,sp.area);
   }else if(T.mode==='point'){
@@ -18157,7 +18159,7 @@ function mnWallHit(w,amount,tags,opt){
   msg('魔法の壁に'+dealt+'のダメージ（のこり '+w.hp+'）');
   if(w.hp<=0){mnWallBreak(w);return dealt;}
   const src=opt&&opt.reflectFrom;
-  if(w.reflect&&src&&G.mons.includes(src)&&src.hp>0&&isHostile(src)){
+  if(w.reflect&&src&&G.mons.includes(src)&&src.hp>0&&mnHostile(src)){
     const rd=R.wallReflect(dealt,w.hp);
     if(rd>0){
       msg('魔法の壁が攻撃をはね返した！ '+src.name+'に'+rd+'のダメージ','good');
@@ -18215,7 +18217,7 @@ function mnMistOn(e,x){
   if(x.applied[id]===G.turn)return;
   x.applied[id]=G.turn;
   const enemy=e.kind==='mon',a=allies.find(q=>q.key===x.caster)||null;
-  if(enemy&&(!G.mons.includes(e)||!(e.hp>0)||!isHostile(e)))return;
+  if(enemy&&(!G.mons.includes(e)||!(e.hp>0)||!mnHostile(e)))return;
   if(!enemy&&(!(e.hp>0)||e.down>0))return;
   x.effects.forEach((ef,i)=>{
     if(G.over)return;
@@ -18261,7 +18263,7 @@ function mnMistMate(x){return x.effects.some(e=>e.kind==='heal'||e.kind==='regen
 function mnMistUnits(x){
   const inC=e=>x.cells.some(c=>c[0]===e.x&&c[1]===e.y);
   const o=[];
-  if(mnMistFoe(x))for(const m of G.mons)if(isHostile(m)&&m.hp>0&&inC(m))o.push(m);
+  if(mnMistFoe(x))for(const m of G.mons)if(mnHostile(m)&&m.hp>0&&inC(m))o.push(m);
   if(mnMistMate(x))for(const e of [P].concat(allies))if(e&&e.hp>0&&!(e.down>0)&&inC(e))o.push(e);
   return o;
 }
@@ -18326,7 +18328,7 @@ let mnX=null;
 function mnUq(sp){const R=mnRT();return sp&&typeof sp.unique==='string'&&R&&R.UNIQUE&&R.UNIQUE[sp.unique]?sp.unique:null;}
 function mnUqName(sp){const k=mnUq(sp);return k?mnRT().UNIQUE[k].name:'';}
 function mnUqSay(a,sp,text){msg('〈'+mnUqName(sp)+'〉'+text,'r4');popText(a,mnUqName(sp),'#ffe39a');}
-function mnVisFoes(){return G.mons.filter(m=>isHostile(m)&&m.hp>0&&G.vis[I(m.x,m.y)]&&!(typeof mhDormant==='function'&&mhDormant(m))&&!m.yielded);}
+function mnVisFoes(){return G.mons.filter(m=>mnHostile(m)&&m.hp>0&&G.vis[I(m.x,m.y)]&&!(typeof mhDormant==='function'&&mhDormant(m))&&!m.yielded);}
 // 今かかっている状態（侵食で「別の状態」をえらぶため）
 function mnHasSt(t,s){const k=typeof statusKeys==='function'?statusKeys(t):[];const map={poison:['poison','toxic'],burn:['burn','ensho'],chill:['chill'],shock:['shock'],sleep:['sleep'],confuse:['confuse'],slow:['slow'],toxic:['toxic'],ensho:['ensho']};return(map[s]||[s]).some(q=>k.indexOf(q)>=0);}
 function mnStdRate(s){const T=mnRT().calc.TABLES;return(T.DOT[s]||T.STATUS[s]||{rate:0}).rate;}
@@ -18346,7 +18348,7 @@ function mnUqAfter(a,sp,X){
     if(!(X.hit>0))return;
     const gain=Math.max(1,Math.ceil(mnNeed(sp)*U.needPct/100)),cap=typeof skillNeed==='function'?skillNeed(a):999;
     a.sp=Math.min(cap,(a.sp||0)+gain);
-    mnUqSay(a,sp,'相手の魔力を吸い取った（たまり +'+gain+'）');
+    mnUqSay(a,sp,'相手の魔力を吸い取った（技ゲージ +'+gain+'）');
   }else if(k==='explosion'){
     if(!mnUqRoll(U.rate))return;
     const foes=mnVisFoes();if(!foes.length)return;
@@ -18358,7 +18360,7 @@ function mnUqAfter(a,sp,X){
     const used=[];let n=0;
     for(const r of perTarget()){
       if(G.over)break;
-      const nb=G.mons.filter(m=>m!==r.t&&isHostile(m)&&m.hp>0&&!m.yielded&&used.indexOf(m)<0&&cheb(m,r.t)===1);
+      const nb=G.mons.filter(m=>m!==r.t&&mnHostile(m)&&m.hp>0&&!m.yielded&&used.indexOf(m)<0&&cheb(m,r.t)===1);
       if(!nb.length)continue;
       const m=pick(nb);used.push(m);
       for(const e of r.es)if(G.mons.includes(m)&&m.hp>0&&mnStatus(m,e,a,X.ref,true)==='applied')n++;
@@ -18424,7 +18426,7 @@ function mnWallAura(w){
   // 敵：その状態にかかっていない敵だけ、ふつうの確率（仲間の補正なし・ボスは半分）で判定
   for(const m of G.mons.slice()){
     if(G.over)return;
-    if(!isHostile(m)||!(m.hp>0)||m.yielded||!near(m)||mnHasSt(m,s))continue;
+    if(!mnHostile(m)||!(m.hp>0)||m.yielded||!near(m)||mnHasSt(m,s))continue;
     if(!mnRoll(isBoss(m)?rate/2:rate)){continue;}
     if(a)a._sk=1;
     try{mnStatus(m,{kind:'status',status:s,slot:'main',rate},a,w.ref||0,true);}finally{if(a)a._sk=0;}
@@ -18445,17 +18447,17 @@ function mnCommit(a,sp,choice){
   const R=mnRT();
   if(!mnActiveFor(sp)||!G||G.over){render();return false;}
   const why=mnWhyNot(a,sp);
-  if(why){msg(a.name+'は唱えなかった：'+why+'（たまり・ターンは使っていない）','bad');return false;}
+  if(why){msg(a.name+'は唱えなかった：'+why+'（技ゲージ・ターンは使っていない）','bad');return false;}
   const pl=mnPlan(a,sp,choice);
-  if(!pl.ok){msg(a.name+'は唱えなかった：'+pl.why+'（たまり・ターンは使っていない）','bad');return false;}
+  if(!pl.ok){msg(a.name+'は唱えなかった：'+pl.why+'（技ゲージ・ターンは使っていない）','bad');return false;}
   const rv=choice&&choice.revive?allies.find(q=>q.key===choice.revive):null;
-  if(choice&&choice.revive&&!(rv&&rv.down>0)){msg(a.name+'は唱えなかった：よみがえらせる相手が、もう気絶していない（たまり・ターンは使っていない）','bad');return false;}
+  if(choice&&choice.revive&&!(rv&&rv.down>0)){msg(a.name+'は唱えなかった：よみがえらせる相手が、もう気絶していない（技ゲージ・ターンは使っていない）','bad');return false;}
   // この冒険の壁・霧の印（ふつうの冒険で、まだなければ作る。保存に入る）
   if(!G.mnRun)G.mnRun='r'+Date.now().toString(36)+Math.floor(Math.random()*1e9).toString(36);
   // ここから消費（唱えた仲間のたまりを 0 に）。自分の魔法の撃破でたまらないように a._sk
   a.sp=0;a._sk=1;
   G.mnCasts=(G.mnCasts||0)+1;
-  const uq=mnUq(sp);
+  const uq=mnUq(sp),ev0=G.fixed?G.fixed.ev:null;
   try{
     // ユニークスキル：唱えている最中の記録（当たった数・付いた状態・回復の量）
     const X={hit:0,st:[],heal:[],ref:0,mul:1};
@@ -18464,7 +18466,8 @@ function mnCommit(a,sp,choice){
     try{mnApply(a,sp,pl,rv);}finally{mnX=null;}
     if(uq&&uq!=='echo'&&uq!=='resonance')mnUqAfter(a,sp,X);
     // 魔力反響：もう一度（1 回まで・たまりは使わない）。場所や相手は、今の画面で作りなおす（もう唱えられないときは何もしない）
-    if(uq==='echo'&&!G.over&&mnUqRoll(mnRT().UNIQUE.echo.rate)){
+    // Ver 0.1.278：1 回目で決まった階のボスに勝って、イベントが始まったときは反響しない
+    if(uq==='echo'&&!G.over&&(G.fixed?G.fixed.ev:null)===ev0&&mnUqRoll(mnRT().UNIQUE.echo.rate)){
       const pl2=mnPlan(a,sp,choice);
       if(pl2.ok){
         mnUqSay(a,sp,'魔法が空間に反響した！');
@@ -18641,13 +18644,13 @@ function mnMenuItem(){
 }
 function mnMenu(){
   const L=allies.filter(a=>mnRT().CASTERS.indexOf(a.key)>=0);
-  const items=L.map(a=>({icon:a.key,label:a.name+'（たまり '+(a.sp||0)+'）',right:'→',action:()=>{closeAll();mnSpellMenu(a);}}));
+  const items=L.map(a=>({icon:a.key,label:a.name+'（技ゲージ '+(a.sp||0)+'）',right:'→',action:()=>{closeAll();mnSpellMenu(a);}}));
   items.push({label:'もどる',action:()=>{closeAll();if(typeof skillMenu==='function')skillMenu();else render();}});
-  openMenu({title:'新方式の魔法（試験）',tcol:'#9fe8ff',text:'試験用の魔法（保存されない・魔導書には入らない）。\n唱える仲間をえらぶ。たまりは、唱えた仲間のものを使う（使うと 0）。',items});
+  openMenu({title:'新方式の魔法（試験）',tcol:'#9fe8ff',text:'試験用の魔法（保存されない・魔導書には入らない）。\n唱える仲間をえらぶ。技ゲージは、唱えた仲間のものを使う（使うと 0）。',items});
   render();
 }
 function mnSpellMenu(a,sel){
-  const items=MN.spells.map(sp=>{const ng=mnWhyNot(a,sp);return{icon:a.key,label:sp.name,right:ng||'たまり '+mnNeed(sp),rcol:ng?null:'#8affa0',disabled:!!ng,action:()=>{closeAll();mnPick(a,sp);}};});
+  const items=MN.spells.map(sp=>{const ng=mnWhyNot(a,sp);return{icon:a.key,label:sp.name,right:ng||'技ゲージ '+mnNeed(sp),rcol:ng?null:'#8affa0',disabled:!!ng,action:()=>{closeAll();mnPick(a,sp);}};});
   items.push({label:'もどる',action:()=>{closeAll();mnMenu();}});
   openMenu({title:a.name+'：新方式の魔法（試験）',tcol:'#9fe8ff',text:'魔法をえらぶ（名前は試験用の仮の名前）。',items});
   if(sel){const m=MS[MS.length-1];m.sel=Math.max(0,Math.min(sel,items.length-1));drawMenu();}
@@ -18671,7 +18674,7 @@ function mnTarget(a,sp,choice){
   if(T.mode==='self'){mnConfirm(a,sp,choice);return;}
   if(T.mode==='direction'){
     // はじめの向き：敵へ向ける魔法はいちばん近い見えている敵の方
-    const f=G.mons.filter(m=>isHostile(m)&&G.vis[I(m.x,m.y)]).sort((p,q)=>cheb(a,p)-cheb(a,q))[0];
+    const f=G.mons.filter(m=>mnHostile(m)&&G.vis[I(m.x,m.y)]).sort((p,q)=>cheb(a,p)-cheb(a,q))[0];
     const d=f?[Math.sign(f.x-a.x),Math.sign(f.y-a.y)]:(a.fdir||[1,0]);
     mnDirMenu(a,sp,Object.assign({},choice,{dir:d}));return;
   }
@@ -18681,7 +18684,7 @@ function mnTarget(a,sp,choice){
   else if(mnFriendly(sp))c={x:P.x,y:P.y};
   else{
     // 近い順に、その相手・場所で唱えられる敵を先に（なければ、いちばん近い見えている敵）
-    const L=G.mons.filter(m=>isHostile(m)&&G.vis[I(m.x,m.y)]&&cheb(a,m)<=T.range).sort((p,q)=>cheb(a,p)-cheb(a,q));
+    const L=G.mons.filter(m=>mnHostile(m)&&G.vis[I(m.x,m.y)]&&cheb(a,m)<=T.range).sort((p,q)=>cheb(a,p)-cheb(a,q));
     const f=L.find(m=>mnPlan(a,sp,mnChoiceFor(sp,choice,{x:m.x,y:m.y})).ok)||L[0];
     c=f?{x:f.x,y:f.y}:{x:a.x,y:a.y};
   }
@@ -18746,7 +18749,7 @@ function mnConfirm(a,sp,choice){
   // Ver 0.1.214：ユニークスキル（突然変異）の名前と説明
   if(mnUq(sp))lines.push('〈'+mnUqName(sp)+'〉'+mnRT().UNIQUE[sp.unique].desc);
   const who=mnFriendly(sp)?'味方 '+pl.mates.length+'人':sp.delivery==='wall'?'':'敵 '+pl.foes.length+(pl.walls.length?'・壁 '+pl.walls.length:'');
-  openMenu({title:a.name+'「'+sp.name+'」',tcol:'#9fe8ff',text:(who?'当たる：'+who+'\n':'')+lines.join('\n')+'\nたまり '+mnNeed(sp)+'（使うと 0）・1ターン',bottom:true,skp:true,items:[
+  openMenu({title:a.name+'「'+sp.name+'」',tcol:'#9fe8ff',text:(who?'当たる：'+who+'\n':'')+lines.join('\n')+'\n技ゲージ '+mnNeed(sp)+'（使うと 0）・1ターン',bottom:true,skp:true,items:[
     {label:'使う',col:'#ffd24a',action:()=>{G.skPrev=null;closeAll();mnCast(a,sp,choice);}},
     {label:'もどる',action:()=>{G.skPrev=null;closeAll();mnTarget(a,sp,{revive:choice.revive});}}]});
   render({noSave:true});
@@ -18760,7 +18763,7 @@ function mnCast(a,sp,choice){
   if(!mnActiveFor(sp)||busy)return;
   // 払う前の確かめ（演出の前）。だめなら何も使わない
   const why=mnWhyNot(a,sp),pl=mnPlan(a,sp,choice);
-  if(why||!pl.ok){msg(a.name+'は唱えなかった：'+(why||pl.why)+'（たまり・ターンは使っていない）','bad');render();return;}
+  if(why||!pl.ok){msg(a.name+'は唱えなかった：'+(why||pl.why)+'（技ゲージ・ターンは使っていない）','bad');render();return;}
   const G0=G;
   let done=false;
   mnPre=null;
@@ -20067,7 +20070,7 @@ function mnMonShoot(m,t){
     var detail = el('details', undefined, 'mof-result-details'); detail.appendChild(el('summary', '詳しく見る'));
     var model = spell.nextFormat && window.__mofNext ? window.__mofNext.model(spell) : W.v2ui.result.model(spell); detail.appendChild(el('p', model.appraisal));
     model.rows.forEach(function (r) { if (r[0] !== '消費MP') detail.appendChild(el('p', r[0] + '：' + r[1])); });
-    detail.appendChild(el('p', '作成時の性能です。仲間ごとのたまりや現在の性能は、村のセット画面で確認できます。'));
+    detail.appendChild(el('p', '作成時の性能です。仲間ごとの技ゲージや現在の性能は、村のセット画面で確認できます。'));
     page.appendChild(detail); page.appendChild(el('p', '魔導書に記録しました。', 'mof-result-saved'));
     var actions = el('div', undefined, 'mof-result-actions');
     actions.appendChild(button('魔導書で見る', 'mof-result-book', function () { var id = spell.id; leave(); window.__mtwBook.showDetail(id); }));
