@@ -1072,7 +1072,7 @@ body.mob .menu .mx .mpor{height:130px}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const GAMEVER='Ver 0.1.291'; // タイトル画面の右下に表示（更新のたびに上げる）
+const GAMEVER='Ver 0.1.292'; // タイトル画面の右下に表示（更新のたびに上げる）
 // タイトルの版の近くに出す、更新の日付と知らせ（Ver 0.1.223・ユーザーの依頼）。版ごとに書きかえる
 // Ver 0.1.227：更新のお知らせの一覧（ユーザーの文。新しいものが上）。タイトルの「詳細を見る」で出す。版ごとに上に足す
 const GAMENEWS_LIST=[
@@ -5155,12 +5155,12 @@ function monAttack(m,t){
       const[x,y]=ctr(P);burst(x,y,14,'#ffd24a',30,0.5,6,true);if(m.hp>0&&m.sleep<900)m.sleep=Math.max(m.sleep||0,1);return;}
     const cv=allies.filter(a=>a.hp>a.maxHp*0.3&&!(a.down>0)&&!stunned(a)&&!(a.sleep>0)&&ALLY[a.key]&&ALLY[a.key].trait==='cover'&&cheb(a,P)===1).sort((x,y)=>y.hp-x.hp)[0];
     const CV=cv&&cv.cvT>0?(cv.cvR||COVER):COVER; // Ver 0.1.10：ボルンの技で、かばう割合が一時的に50%・60%になる
-    // cvDmg：かばった仲間が受けた分（反撃の加護は、ラズのダメージが済んでから）
+    // cvDmg：かばった仲間が受けた分（聖盾の報いは、ラズのダメージが済んでから）
     let cvDmg=0;
     if(cv){const bm=bondMul(),ad=mg(cv,Math.max(1,Math.round(base*CV*16/(16+allyDef(cv)*2*bm)/bm)));msg(cv.name+'がかばった！ '+cv.name+'に'+ad+'のダメージ','good');popText(cv,'かばう','#ffd24a');fx([[cv.x,cv.y]],'rgba(255,210,90,0.5)');dmgAlly(cv,ad);cvDmg=ad;}
     const dmg=mg(P,Math.max(1,Math.round(base*(cv?1-CV:1)*16/(16+pdef())*(maouActive()?MAOU.guard:1))));
     msg(m.name+'の攻撃！ '+dmg+'のダメージを受けた','bad');sfx('hurt');damagePlayer(dmg,m.name);if(G.over)return;mpGain(1);
-    // Ver 0.1.286：生成魔法のユニークスキル「反撃の加護」
+    // Ver 0.1.286：生成魔法のユニークスキル「聖盾の報い」
     if(typeof mnCounter==='function'&&(mnCounter(m,P,dmg)||(cv&&mnCounter(m,cv,cvDmg))))return;
     if(defSeal('反')&&m.hp>0){const rd=Math.max(1,Math.ceil(dmg*.3));msg('盾がダメージを跳ね返した！ '+m.name+'に'+rd+'のダメージ');dmgMon(m,rd,P);if(m.hp<=0)return;}
     if(shieldIs('lshield')&&m.hp>0&&chance(.3)){const cd=Math.max(1,Math.round(playerAtk()*0.8)-m.def);animAtk(P,m);msg('不落の城塞盾の反撃！ '+m.name+'に'+cd+'のダメージ','r4');dmgMon(m,cd,P);if(m.hp<=0)return;}
@@ -10087,13 +10087,13 @@ function lgRainTint(k){
 <script>
 'use strict';
 /* ================= 特別な力（ユニークスキル）の演出と音（Ver 0.1.290・0.1.291。見た目と音はユーザーOK） =================
-   15 こ全部（Ver 0.1.290：魔導吸収・伝染・生命の余韻・魔力反響・侵食・反撃の加護。Ver 0.1.291：魔導共鳴・爆発・祝福の天秤・壁の 6 つ）。
+   15 こ全部（Ver 0.1.290：魔導吸収・伝染・生命の余韻・魔力反響・侵食・聖盾の報い。Ver 0.1.291：魔導共鳴・爆発・祝福の天秤・壁の 6 つ）。
    ・見た目と音だけ。確率・数値・範囲・保存は変えない。決めるのは magicnext.js（uqSeq に何が起きたかを書く）、流すのはこのファイル。
    ・流れ：魔法の結果 → 少し間をおいて、特別な力の演出 → 敵のターン。演出のあいだは、画面をさわると飛ばせる。
    ・伝染・侵食・流れる劇薬・魔氷の呪い・猛毒の激臭は、派手に光らせず、不気味に（ユーザーの決定）。ほかは派手に。
    ・魔導共鳴・爆発・祝福の天秤・魔力反響は、演出がはじける所で、魔法やダメージが出る。
    ・壁の 6 つは、壁を出したときの 1 回だけ（ユーザーOK）。次のターンからは、今までどおり。
-   ・反撃の加護は、守りをかけて最初の 1 回だけ大きな演出、2 回目からは短い形。
+   ・聖盾の報いは、守りをかけて最初の 1 回だけ大きな演出、2 回目からは短い形。
    ・絵は使わず、すべてその場で描く。音は src/assets/unique_se_v1/（作り方は docs/claude/reports/2026-12-27_unique-fx-samples/ と 2026-12-28_unique-fx-samples-2/）。
    ・新しいエフェクトが使えないとき（FXOKAY が false。テストなど）は、今までどおり文字だけ。 */
 const UQFX={},UQBODY=new Map();
@@ -10247,8 +10247,8 @@ const F={
   // 右と左に、うつし身の魔法陣
   for(const k of[-1,1]){const q=ez((s-1.15)/.3)*cl((H-s)/.2);if(q>0){circle(p[0]+k*68*q,y,30*q,'150,140,255','255,190,255',q*.7,k*s*3,6);comet([p[0]+k*68,y],[p[0]+k*40,y-60],p,io((s-H+.35)/.35),9,'190,170,255',14);}}
   boom(p[0],p[1],(s-H)/.8,'120,190,255',50);boom(p[0],p[1],(s-H-.16)/.7,'210,140,255',36,1);pillar(p[0],y,58*cl((s-H)/.07)*cl((H+.55-s)/.4),280,'130,180,255',s>H?cl((H+.6-s)/.4):0);flash('200,225,255',s>H?.55*cl(1-(s-H)/.18):0);glitter(p,s,H,d,'190,220,255',46);}},
- // 反撃の加護：光の翼を広げた大きな金の盾が攻撃を受けとめ、光の槍が敵へ降りそそぐ
- counter:{n:'反撃の加護',d:2.7,hit:1.7,f(o,s){const a=T(o.t),b=T(o.m),d=this.d,H=this.hit;b[1]-=3;open(a,s,'255,180,50','255,240,170',d,8);const on=ez((s-.6)/.2)*cl((2.05-s)/.35),im=.98,hit=cl(1-Math.abs(s-im)/.2)*(s>im-.03?1:0),[X,Y]=S(a[0],a[1]-6);
+ // 聖盾の報い：光の翼を広げた大きな金の盾が攻撃を受けとめ、光の槍が敵へ降りそそぐ
+ counter:{n:'聖盾の報い',d:2.7,hit:1.7,f(o,s){const a=T(o.t),b=T(o.m),d=this.d,H=this.hit;b[1]-=3;open(a,s,'255,180,50','255,240,170',d,8);const on=ez((s-.6)/.2)*cl((2.05-s)/.35),im=.98,hit=cl(1-Math.abs(s-im)/.2)*(s>im-.03?1:0),[X,Y]=S(a[0],a[1]-6);
   if(on>0){for(const k of[-1,1])for(let i=0;i<9;i++){const z=-.95+i*.2,L=(64-i*4.5)*on*(1+.03*Math.sin(s*8+i)),q=ez((s-.62-i*.025)/.3);if(q<=0)continue;ctx.save();ctx.translate(X+k*9*SC,Y+2*SC);ctx.scale(k,1);ctx.rotate(z+(1-q)*.9);const g=ctx.createLinearGradient(0,0,L*SC,0);g.addColorStop(0,'rgba(255,170,40,'+on*.35+')');g.addColorStop(.6,'rgba(255,205,100,'+on*.42+')');g.addColorStop(1,'rgba(255,255,240,'+on*.15+')');ctx.fillStyle=g;ctx.strokeStyle='rgba(255,245,200,'+on*.65+')';ctx.lineWidth=.8*SC;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(L*.55*SC,-7.5*SC,L*q*SC,0);ctx.quadraticCurveTo(L*.5*SC,5.5*SC,0,0);ctx.fill();ctx.stroke();ctx.restore();}
    shield(X,Y,(24+3*hit)*on*SC,on);
    orb(a[0],a[1]-6,48,'255,170,50',on*.4);}
@@ -10258,7 +10258,7 @@ const F={
   for(let i=0;i<4;i++)boom(b[0]+(rnd(i+3)-.5)*16,b[1]+(rnd(i)-.5)*10,(s-1.5-i*.07)/.4,'255,200,80',20,i);boom(b[0],b[1],(s-H)/.8,'255,185,60',52);const cr=s>H?cl(1-(s-H)/.6):0;if(cr>0){const[A,B]=S(b[0],b[1]);for(const[w,h]of[[230,9],[9,230]]){ctx.globalAlpha=cr;ctx.drawImage(glow('255,215,110',1),A-w*SC/2*(.6+.4*ez((s-H)/.2)),B-h*SC*cr/2,w*SC*(.6+.4*ez((s-H)/.2)),h*SC*cr);ctx.globalAlpha=1;}}
   flash('255,240,200',Math.max(hit*.35,s>H?.5*cl(1-(s-H)/.18):0));glitter(b,s,H,d,'255,230,150',36);}}
 };
-// 反撃の加護の短い形（2 回目から）：小さな盾が光り、光が敵へはね返る
+// 聖盾の報いの短い形（2 回目から）：小さな盾が光り、光が敵へはね返る
  const short={d:.8,hit:.38,calm:1,f(o,s){const a=T(o.t),b=T(o.m),on=ez(s/.1)*cl((.6-s)/.2);a[1]-=6;b[1]-=3;if(on>0){orb(a[0],a[1],30,'255,180,60',on*.6);const[X,Y]=S(a[0],a[1]);shield(X,Y,16*on*SC,on);}ring(a[0],a[1]+14,40*ez(s/.4),'255,225,130',cl(1-s/.4),2.2);for(let i=0;i<3;i++)comet(a,[(a[0]+b[0])/2,(a[1]+b[1])/2-14+i*14],b,io((s-.14-i*.04)/.22),6,'255,200,90',9);boom(b[0],b[1],(s-.38)/.42,'255,190,70',19);}};
 for(const k in F){const f=F[k].f;F[k].f=function(o,s){f.call(this,o,s);title(this.n,o.c0||(k==='explosion'?mid(o.foes.map(T)):T(o.a||o.w||o.from||o.t||o.mates[0])),s,k==='counter'?'200,120,20':k==='afterglow'?'20,130,60':/hellfire|explosion/.test(k)?'150,30,10':/spring/.test(k)?'10,110,130':/thunder|resonance|balance/.test(k)?'150,95,10':'90,30,160');};F[k].d*=1000;}
 for(const k in F){const g=F[k].f,d=F[k].d/1000;F[k].f=function(o,s){this.d=d;g.call(this,o,s);};}
@@ -10447,7 +10447,7 @@ function uqTail(k,then){
   if(!showStart({t:'fx',mc:null,d},()=>then()))return;}
 // 頭の上の状態の印：うつる・現れるまでは、前の印のまま
 function uqKeys(e){const q=UQNOW;return q&&q.keys&&now()<q.t0+q.pop*1000?q.keys.get(e)||null:null;}
-// 反撃の加護（magicnext.js の mnCounter から）。守りをかけて最初の 1 回だけ大きく
+// 聖盾の報い（magicnext.js の mnCounter から）。守りをかけて最初の 1 回だけ大きく
 const UQSEEN=new WeakSet();
 function uqCounter(e,m,g){
   if(!uqOn()||!G.vis[I(e.x,e.y)])return false;
@@ -27807,8 +27807,8 @@ function mbDrawIns(cpx,cpy,t){
     wall_thunder: { name: '雷鳴の響', subjects: ['defense'], wall: true, status: 'shock', color: '255,225,80', desc: '壁に雷鳴が響き、まわりの敵を毎ターンしびれさせる。' },
     wall_stench: { name: '猛毒の激臭', subjects: ['defense'], wall: true, status: 'toxic', all: true, color: '110,60,130', desc: '壁から強烈な毒の臭いがあふれ、敵も味方も関係なく、まわりの全員を猛毒にする。' }
   };
-  // Ver 0.1.286：壁でない守り（ダメージ軽減・防御アップ）に付く力。守りが続くあいだ、敵のふつうの攻撃をはね返す（名前は仮）
-  UNIQUE.counter = { name: '反撃の加護', subjects: ['defense'], rate: 100, reflectPct: 30, desc: '敵の攻撃を受けるたび、受けたダメージの30%を、その敵にはね返す。' };
+  // Ver 0.1.286：壁でない守り（ダメージ軽減・防御アップ）に付く力。守りが続くあいだ、敵のふつうの攻撃をはね返す（名前はユーザーの決定・Ver 0.1.292）
+  UNIQUE.counter = { name: '聖盾の報い', subjects: ['defense'], rate: 100, reflectPct: 30, desc: '敵の攻撃を受けるたび、受けたダメージの30%を、その敵にはね返す。' };
   var UNIQUE_ORDER = ['echo', 'drain', 'resonance', 'explosion', 'contagion', 'erosion', 'afterglow', 'balance', 'wall_spring', 'wall_hellfire', 'wall_venom', 'wall_frost', 'wall_thunder', 'wall_stench', 'counter'];
   // その魔法に付けられるユニークスキル（決まった順）。壁の魔法には、壁のユニークだけ
   function uniqueFor(subject, delivery) {
@@ -28994,7 +28994,7 @@ function mnRevive(c,rate){
   return true;
 }
 // 守り（割合軽減）・防御アップ：種類ごとに、いちばん強いものを使う。それぞれの残りは別に数える（同じ魔法・同じ唱え手は、かけなおしで残りだけ新しく）
-// uq：ユニークスキル「反撃の加護」（counter）の印
+// uq：ユニークスキル「聖盾の報い」（counter）の印
 function mnAddGuard(e,kind,value,turns,key,uq){
   const L=e.mnG=e.mnG||[];
   const i=L.findIndex(q=>q.kind===kind&&q.key===key);
@@ -29003,7 +29003,7 @@ function mnAddGuard(e,kind,value,turns,key,uq){
   if(i>=0)L[i]=g;else L.push(g);
 }
 function mnGuardMax(e,kind){let v=kind==='def_up'?1:0;for(const q of (e&&e.mnG)||[])if(q.kind===kind&&q.turns>0)v=Math.max(v,q.value);return v;}
-// 反撃の加護：敵のふつうの攻撃（monAttack）で受けたダメージの一部をはね返す（「反」の印・反射の壁と同じく、大技や魔法には働かない）。
+// 聖盾の報い：敵のふつうの攻撃（monAttack）で受けたダメージの一部をはね返す（「反」の印・反射の壁と同じく、大技や魔法には働かない）。
 // 倒れた・相手がもういないときは返さない。倒したら true
 function mnCounter(m,e,dealt){
   const R=mnRT();
@@ -29245,7 +29245,7 @@ function mnEndTurn(){
    ・侵食：状態が付いた敵ごとに 50% で、別の状態（毒・火傷・凍え・しびれ・眠り・混乱・鈍足のうち、今かかっていないもの）を 1 つ
    ・生命の余韻：回復した味方に、魔法の回復量の 10% を 3 ターン（毎ターン）
    ・祝福の天秤：50% で、回復した味方 1 人ごとに、魔法の回復量（満タンでも同じ値）と同じダメージを、見えている敵のだれか 1 体へ
-   ・反撃の加護（Ver 0.1.286）：壁でない守りが続くあいだ、敵のふつうの攻撃で受けたダメージの 30% をはね返す（mnCounter）
+   ・聖盾の報い（Ver 0.1.286）：壁でない守りが続くあいだ、敵のふつうの攻撃で受けたダメージの 30% をはね返す（mnCounter）
    ・壁の 6 つ：壁のまわり 1 マス（3×3）へ、毎ターン（mnWallAura） */
 let mnX=null;
 /* Ver 0.1.290：特別な力の演出（render/uniquefx.js）。mnCast が、確定のあいだだけ {} を入れる。

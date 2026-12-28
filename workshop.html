@@ -2593,7 +2593,7 @@ header.top.mof-skill-head { display: flex; align-items: center; }
 <span id="creator-wrap"><label>作成者 <select id="creator"><option value="rizel">リゼル</option><option value="sevran">セヴラン</option></select></label></span>
 <div id="trial" data-active="core"></div>
 </main>
-<section id="mtw-book" class="view mtw-book" role="tabpanel" aria-labelledby="mtw-tab-book" hidden><h2 class="view-title" id="mtw-book-title" tabindex="-1">魔導書 <span id="mtw-book-count2"></span></h2><p id="mtw-book-info" class="mtw-book-info"></p><ul id="mtw-book-list" class="book-list mtw-book-list"></ul><div id="mtw-book-detail" class="detail mtw-book-detail" hidden></div></section><section id="mtw-lab" class="view mtw-book mtw-lab" role="tabpanel" aria-labelledby="mtw-tab-lab" hidden><h2 class="view-title" id="mtw-lab-title" tabindex="-1">実験場</h2><p id="mtw-lab-info" class="mtw-book-info"></p><div id="mtw-lab-head" class="mtw-lab-head"></div><div id="mtw-lab-board" class="mtw-lab-board"></div></section><section id="mtw-settings" class="view mtw-book mtw-settings" role="tabpanel" aria-labelledby="mtw-tab-settings" data-ver="Ver 0.1.291" hidden><h2 class="view-title" id="mtw-settings-title" tabindex="-1">設定</h2><div id="mtw-settings-body"></div></section>
+<section id="mtw-book" class="view mtw-book" role="tabpanel" aria-labelledby="mtw-tab-book" hidden><h2 class="view-title" id="mtw-book-title" tabindex="-1">魔導書 <span id="mtw-book-count2"></span></h2><p id="mtw-book-info" class="mtw-book-info"></p><ul id="mtw-book-list" class="book-list mtw-book-list"></ul><div id="mtw-book-detail" class="detail mtw-book-detail" hidden></div></section><section id="mtw-lab" class="view mtw-book mtw-lab" role="tabpanel" aria-labelledby="mtw-tab-lab" hidden><h2 class="view-title" id="mtw-lab-title" tabindex="-1">実験場</h2><p id="mtw-lab-info" class="mtw-book-info"></p><div id="mtw-lab-head" class="mtw-lab-head"></div><div id="mtw-lab-board" class="mtw-lab-board"></div></section><section id="mtw-settings" class="view mtw-book mtw-settings" role="tabpanel" aria-labelledby="mtw-tab-settings" data-ver="Ver 0.1.292" hidden><h2 class="view-title" id="mtw-settings-title" tabindex="-1">設定</h2><div id="mtw-settings-body"></div></section>
 <script>
 'use strict';
 // 魔法錬成 Stage 0：乱数・ハッシュ・正規化 JSON
@@ -13256,8 +13256,8 @@ header.top.mof-skill-head { display: flex; align-items: center; }
     wall_thunder: { name: '雷鳴の響', subjects: ['defense'], wall: true, status: 'shock', color: '255,225,80', desc: '壁に雷鳴が響き、まわりの敵を毎ターンしびれさせる。' },
     wall_stench: { name: '猛毒の激臭', subjects: ['defense'], wall: true, status: 'toxic', all: true, color: '110,60,130', desc: '壁から強烈な毒の臭いがあふれ、敵も味方も関係なく、まわりの全員を猛毒にする。' }
   };
-  // Ver 0.1.286：壁でない守り（ダメージ軽減・防御アップ）に付く力。守りが続くあいだ、敵のふつうの攻撃をはね返す（名前は仮）
-  UNIQUE.counter = { name: '反撃の加護', subjects: ['defense'], rate: 100, reflectPct: 30, desc: '敵の攻撃を受けるたび、受けたダメージの30%を、その敵にはね返す。' };
+  // Ver 0.1.286：壁でない守り（ダメージ軽減・防御アップ）に付く力。守りが続くあいだ、敵のふつうの攻撃をはね返す（名前はユーザーの決定・Ver 0.1.292）
+  UNIQUE.counter = { name: '聖盾の報い', subjects: ['defense'], rate: 100, reflectPct: 30, desc: '敵の攻撃を受けるたび、受けたダメージの30%を、その敵にはね返す。' };
   var UNIQUE_ORDER = ['echo', 'drain', 'resonance', 'explosion', 'contagion', 'erosion', 'afterglow', 'balance', 'wall_spring', 'wall_hellfire', 'wall_venom', 'wall_frost', 'wall_thunder', 'wall_stench', 'counter'];
   // その魔法に付けられるユニークスキル（決まった順）。壁の魔法には、壁のユニークだけ
   function uniqueFor(subject, delivery) {
@@ -15438,7 +15438,7 @@ window.__MW_ICON_SRC={"role-attack":"data:image/webp;base64,UklGRhxAAABXRUJQVlA4
     // Ver 0.1.212：レジェンドの解禁（0.1.211）を受けて、承認ずみの絵（codex/design 9a4830a の rank-legendary）を足した
     rank: [['common', 'コモン'], ['uncommon', 'アンコモン'], ['rare', 'レア'], ['epic', 'エピック'], ['legendary', 'レジェンド']],
     // Ver 0.1.214：ユニークスキル（突然変異）。名前はユーザーの決定（runtime.js の UNIQUE と同じ。ftest221 が同じことを確かめる）。予測の欄（ROWS）には出さない
-    unique: [['echo', '魔力反響'], ['drain', '魔導吸収'], ['resonance', '魔導共鳴'], ['explosion', '爆発'], ['contagion', '伝染'], ['erosion', '侵食'], ['afterglow', '生命の余韻'], ['balance', '祝福の天秤'], ['wall_spring', '癒しの泉'], ['wall_hellfire', '地獄の炎'], ['wall_venom', '流れる劇薬'], ['wall_frost', '魔氷の呪い'], ['wall_thunder', '雷鳴の響'], ['wall_stench', '猛毒の激臭'], ['counter', '反撃の加護']],
+    unique: [['echo', '魔力反響'], ['drain', '魔導吸収'], ['resonance', '魔導共鳴'], ['explosion', '爆発'], ['contagion', '伝染'], ['erosion', '侵食'], ['afterglow', '生命の余韻'], ['balance', '祝福の天秤'], ['wall_spring', '癒しの泉'], ['wall_hellfire', '地獄の炎'], ['wall_venom', '流れる劇薬'], ['wall_frost', '魔氷の呪い'], ['wall_thunder', '雷鳴の響'], ['wall_stench', '猛毒の激臭'], ['counter', '聖盾の報い']],
     mark: [['mutation', '突然変異の印']]
   };
   // 予測欄の 7 項目（この順に上から）
@@ -18120,7 +18120,7 @@ function mnRevive(c,rate){
   return true;
 }
 // 守り（割合軽減）・防御アップ：種類ごとに、いちばん強いものを使う。それぞれの残りは別に数える（同じ魔法・同じ唱え手は、かけなおしで残りだけ新しく）
-// uq：ユニークスキル「反撃の加護」（counter）の印
+// uq：ユニークスキル「聖盾の報い」（counter）の印
 function mnAddGuard(e,kind,value,turns,key,uq){
   const L=e.mnG=e.mnG||[];
   const i=L.findIndex(q=>q.kind===kind&&q.key===key);
@@ -18129,7 +18129,7 @@ function mnAddGuard(e,kind,value,turns,key,uq){
   if(i>=0)L[i]=g;else L.push(g);
 }
 function mnGuardMax(e,kind){let v=kind==='def_up'?1:0;for(const q of (e&&e.mnG)||[])if(q.kind===kind&&q.turns>0)v=Math.max(v,q.value);return v;}
-// 反撃の加護：敵のふつうの攻撃（monAttack）で受けたダメージの一部をはね返す（「反」の印・反射の壁と同じく、大技や魔法には働かない）。
+// 聖盾の報い：敵のふつうの攻撃（monAttack）で受けたダメージの一部をはね返す（「反」の印・反射の壁と同じく、大技や魔法には働かない）。
 // 倒れた・相手がもういないときは返さない。倒したら true
 function mnCounter(m,e,dealt){
   const R=mnRT();
@@ -18371,7 +18371,7 @@ function mnEndTurn(){
    ・侵食：状態が付いた敵ごとに 50% で、別の状態（毒・火傷・凍え・しびれ・眠り・混乱・鈍足のうち、今かかっていないもの）を 1 つ
    ・生命の余韻：回復した味方に、魔法の回復量の 10% を 3 ターン（毎ターン）
    ・祝福の天秤：50% で、回復した味方 1 人ごとに、魔法の回復量（満タンでも同じ値）と同じダメージを、見えている敵のだれか 1 体へ
-   ・反撃の加護（Ver 0.1.286）：壁でない守りが続くあいだ、敵のふつうの攻撃で受けたダメージの 30% をはね返す（mnCounter）
+   ・聖盾の報い（Ver 0.1.286）：壁でない守りが続くあいだ、敵のふつうの攻撃で受けたダメージの 30% をはね返す（mnCounter）
    ・壁の 6 つ：壁のまわり 1 マス（3×3）へ、毎ターン（mnWallAura） */
 let mnX=null;
 /* Ver 0.1.290：特別な力の演出（render/uniquefx.js）。mnCast が、確定のあいだだけ {} を入れる。
