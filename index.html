@@ -1072,7 +1072,7 @@ body.mob .menu .mx .mpor{height:130px}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const GAMEVER='Ver 0.1.292'; // タイトル画面の右下に表示（更新のたびに上げる）
+const GAMEVER='Ver 0.1.293'; // タイトル画面の右下に表示（更新のたびに上げる）
 // タイトルの版の近くに出す、更新の日付と知らせ（Ver 0.1.223・ユーザーの依頼）。版ごとに書きかえる
 // Ver 0.1.227：更新のお知らせの一覧（ユーザーの文。新しいものが上）。タイトルの「詳細を見る」で出す。版ごとに上に足す
 const GAMENEWS_LIST=[
@@ -29723,7 +29723,7 @@ function mnConfirm(a,sp,choice){
 function mnShowSpec(a,sp){
   const main=sp.effects[0],E={fire:['mc_fire','#ff5a32','#ffc850'],ice:['mc_ice','#5aaaff','#c8f0ff'],thunder:['mc_thunder','#ffdc3c','#fffac8'],none:['mc_dark','#a58cff','#f0e6ff']};
   const v=main.kind==='damage'&&E[main.element]?E[main.element]:sp.subject==='heal'?['mc_heal','#5ae678','#dcffc8']:sp.subject==='defense'?['mc_heal','#7aff9a','#fff6c0']:['mc_dark','#be5aff','#ff78dc'];
-  return{t:'magic',key:a.key,c:a.key,s:v[0],col:v[1],col2:v[2],name:sp.name,sub:a.name+'の魔法（試験）',d:SHOWT.magic};
+  return{t:'magic',key:a.key,c:a.key,s:v[0],col:v[1],col2:v[2],name:sp.name,sub:a.name+'の魔法',d:SHOWT.magic};
 }
 function mnCast(a,sp,choice){
   if(!mnActiveFor(sp)||busy)return;
