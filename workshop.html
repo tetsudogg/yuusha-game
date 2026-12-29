@@ -2600,7 +2600,7 @@ header.top.mof-skill-head { display: flex; align-items: center; }
 <span id="creator-wrap"><label>作成者 <select id="creator"><option value="rizel">リゼル</option><option value="sevran">セヴラン</option></select></label></span>
 <div id="trial" data-active="core"></div>
 </main>
-<section id="mtw-book" class="view mtw-book" role="tabpanel" aria-labelledby="mtw-tab-book" hidden><h2 class="view-title" id="mtw-book-title" tabindex="-1">魔導書 <span id="mtw-book-count2"></span></h2><p id="mtw-book-info" class="mtw-book-info"></p><ul id="mtw-book-list" class="book-list mtw-book-list"></ul><div id="mtw-book-detail" class="detail mtw-book-detail" hidden></div></section><section id="mtw-lab" class="view mtw-book mtw-lab" role="tabpanel" aria-labelledby="mtw-tab-lab" hidden><h2 class="view-title" id="mtw-lab-title" tabindex="-1">実験場</h2><p id="mtw-lab-info" class="mtw-book-info"></p><div id="mtw-lab-head" class="mtw-lab-head"></div><div id="mtw-lab-board" class="mtw-lab-board"></div></section><section id="mtw-settings" class="view mtw-book mtw-settings" role="tabpanel" aria-labelledby="mtw-tab-settings" data-ver="Ver 0.1.293" hidden><h2 class="view-title" id="mtw-settings-title" tabindex="-1">設定</h2><div id="mtw-settings-body"></div></section>
+<section id="mtw-book" class="view mtw-book" role="tabpanel" aria-labelledby="mtw-tab-book" hidden><h2 class="view-title" id="mtw-book-title" tabindex="-1">魔導書 <span id="mtw-book-count2"></span></h2><p id="mtw-book-info" class="mtw-book-info"></p><ul id="mtw-book-list" class="book-list mtw-book-list"></ul><div id="mtw-book-detail" class="detail mtw-book-detail" hidden></div></section><section id="mtw-lab" class="view mtw-book mtw-lab" role="tabpanel" aria-labelledby="mtw-tab-lab" hidden><h2 class="view-title" id="mtw-lab-title" tabindex="-1">実験場</h2><p id="mtw-lab-info" class="mtw-book-info"></p><div id="mtw-lab-head" class="mtw-lab-head"></div><div id="mtw-lab-board" class="mtw-lab-board"></div></section><section id="mtw-settings" class="view mtw-book mtw-settings" role="tabpanel" aria-labelledby="mtw-tab-settings" data-ver="Ver 0.1.295" hidden><h2 class="view-title" id="mtw-settings-title" tabindex="-1">設定</h2><div id="mtw-settings-body"></div></section>
 <script>
 'use strict';
 // 魔法錬成 Stage 0：乱数・ハッシュ・正規化 JSON
@@ -8911,11 +8911,13 @@ header.top.mof-skill-head { display: flex; align-items: center; }
       out[name] = st(strength, turns, tick);
     }
     if (kind === 'mon') {
-      if (e.slip && e.slip.t > 0) {
-        var nm = BC.slipMap[e.slip.nm];
-        if (!nm) bad.push('slip:unknown_' + String(e.slip.nm));
-        else put(nm, typeof e.slip.d === 'number' ? e.slip.d : 1, e.slip.t, true);
-      }
+      // Ver 0.1.295：毒と火傷は、敵に両方残ることがある（2 つめは slip.b）
+      (e.slip ? [e.slip, e.slip.b] : []).forEach(function (q) {
+        if (!q || !(q.t > 0)) return;
+        var nm = BC.slipMap[q.nm];
+        if (!nm) bad.push('slip:unknown_' + String(q.nm));
+        else put(nm, typeof q.d === 'number' ? q.d : 1, q.t, true);
+      });
       if (e.stun > 0) put('shock', 1, e.stun, false);
       if (e.frz2 > 0) put('chill', 1, e.frz2, false);
       if (e.sleep > 0) {
@@ -13328,8 +13330,8 @@ header.top.mof-skill-head { display: flex; align-items: center; }
 
   // ---- 2b 動かせる組み合わせ（払う前に確かめる。決まっていない組み合わせは理由つきで止める）
   // 敵へ：主＝攻撃・状態、追加＝状態・解除・回復・継続回復（解除と回復は唱えた仲間自身へ。初期テスト仕様 5 節）・蘇生
-  // 味方へ：主＝回復・継続回復・守り・防御アップ、追加＝回復・継続回復・解除・蘇生。追加の状態は未決
-  // 壁：追加＝回復・解除（唱えた仲間へ 1 回）・蘇生。霧：主＝攻撃・状態・回復・継続回復、追加＝状態・回復・継続回復・解除・蘇生（霧の守りは未決）
+  // 味方へ：主＝回復・継続回復・守り・防御アップ、追加＝回復・継続回復・解除・蘇生・状態（Ver 0.1.295 ユーザーの決定：魔法の範囲の中の敵へ。1 人用は、その味方のまわり 3×3 の敵へ）
+  // 壁：追加＝回復・継続回復・解除（唱えた仲間へ）・蘇生・状態（Ver 0.1.295：置いたときに、まわり 3×3 の敵へ 1 回）。霧：主＝攻撃・状態・回復・継続回復、追加＝状態・回復・継続回復・解除・蘇生（霧の守りは未決）
   // 攻撃の範囲の係数が決まっていない形（直線・扇など）は唱えない
   function supportOf(sp) {
     var v = validate(sp);
@@ -13339,7 +13341,7 @@ header.top.mof-skill-head { display: flex; align-items: center; }
     var friendly = main.kind === 'heal' || main.kind === 'regen' || main.kind === 'barrier' || main.kind === 'def_up';
     if (sp.delivery === 'wall') {
       if (main.kind !== 'wall') return fail('WALL_MAIN', main.kind);
-      for (var i = 0; i < added.length; i++) if (['heal', 'cure', 'revive'].indexOf(added[i].kind) < 0) return fail('WALL_ADDED_UNDECIDED', added[i].kind);
+      for (var i = 0; i < added.length; i++) if (['status', 'heal', 'regen', 'cure', 'revive'].indexOf(added[i].kind) < 0) return fail('WALL_ADDED_UNDECIDED', added[i].kind);
       return { ok: true };
     }
     if (main.kind === 'damage') {
@@ -13354,13 +13356,17 @@ header.top.mof-skill-head { display: flex; align-items: center; }
     if (!enemy && !friendly) return fail('MAIN_KIND', main.kind);
     for (var k = 0; k < added.length; k++) {
       var a = added[k];
-      if (friendly && a.kind === 'status') return fail('ADDED_STATUS_ON_ALLY_MAIN_UNDECIDED', a.status);
       if (['status', 'heal', 'regen', 'cure', 'revive'].indexOf(a.kind) < 0) return fail('ADDED_KIND', a.kind);
     }
     return { ok: true };
   }
   // 効果の範囲（最終の area）から、中心のまわり何マスか。visible は視界の中（階全部ではない）
   var AREA_RADIUS = { single: 0, r1: 1, r2: 2 };
+
+  // Ver 0.1.295（ユーザーの決定）：実際の届き方。「自分のまわり（3×3）」の攻撃・状態異常が、集光の水晶で 1 マスになったときは、
+  // 自分の足元だけになって敵に当たらないので、「相手をえらぶ単体」として唱える（記録は変えない。もう作った魔法も使えるようになる）
+  function castShape(sp) { return sp && sp.shape === 'self_r1' && sp.area === 'single' && (sp.subject === 'attack' || sp.subject === 'status') ? 'direct_single' : sp.shape; }
+  function targetOf(sp) { return SHAPE_TARGET[castShape(sp)]; }
 
   // ---- 3 たまり（三誓の腕輪は 60%・切り上げを 1 回。採点の帯は変えない）
   function needOf(sp, bond) { return bond ? Math.ceil(sp.finalNeed * BOND) : sp.finalNeed; }
@@ -13464,7 +13470,7 @@ header.top.mof-skill-head { display: flex; align-items: center; }
   function wallReflect(dealt, hpAfter) { return hpAfter > 0 && dealt > 0 ? Math.max(1, Math.ceil(dealt * WALL.reflectRatio)) : 0; }
 
   return {
-    FORMAT: FORMAT, VERSION: VERSION, CASTERS: CASTERS, SHAPE_TARGET: SHAPE_TARGET, WALL: WALL, MIST: MIST, REGEN: REGEN, REVIVE_HP: REVIVE_HP, ATTACK_SYNC: ATTACK_SYNC,
+    FORMAT: FORMAT, VERSION: VERSION, CASTERS: CASTERS, SHAPE_TARGET: SHAPE_TARGET, castShape: castShape, targetOf: targetOf, WALL: WALL, MIST: MIST, REGEN: REGEN, REVIVE_HP: REVIVE_HP, ATTACK_SYNC: ATTACK_SYNC,
     toRuntime: toRuntime, fromGenerated: fromGenerated, SYNC_MUL: SYNC_MUL, validate: validate, supportOf: supportOf, AREA_RADIUS: AREA_RADIUS, needOf: needOf, attackPower: attackPower, statusDamagePower: statusDamagePower, STATUS_DAMAGE: STATUS_DAMAGE, STATUS_ELEMENT: STATUS_ELEMENT, damageTo: damageTo, statusRoll: statusRoll, dotAmount: dotAmount,
     healAmount: healAmount, healBonusRegen: healBonusRegen, regenHits: regenHits, defUpValue: defUpValue, barrierValue: barrierValue, wallHp: wallHp, cureReviveChance: cureReviveChance,
     wallDamage: wallDamage, wallReflect: wallReflect, clone: clone, calc: K,
@@ -14136,11 +14142,14 @@ header.top.mof-skill-head { display: flex; align-items: center; }
   function gradeText(g) { return g ? g.replace('-', '−').replace('+', '＋') : '—'; }
   // 前の呼び方（攻撃の効果の文字）。今は全部の主体
   function powerOf(rec, e) { var r = powerRank(rec.spell, e); return r ? r.letter : '—'; }
+  // Ver 0.1.295：実際の届き方（集光の水晶で 1 マスになった「自分のまわり」の攻撃・状態異常は、相手をえらぶ単体）
+  function castShape(sp) { var R = MWRT(); return R && R.castShape ? R.castShape(sp) : sp.shape; }
   // 工房のアイコンのキー（v2-icons）：種類・属性・届き方・範囲・効果・性質・珍しさ
   function iconKeys(rec) {
     var sp = rec.spell, g = rec.gen || {};
+    var shp = castShape(sp);
     var del = sp.shape === 'wall_point' ? 'wall' : sp.delivery === 'mist' ? (sp.shape === 'mist_self_r1' ? 'mist_self' : 'mist_point') : sp.delivery === 'bolt' ? 'bolt' :
-      sp.shape === 'fan' ? 'fan' : sp.shape === 'point_r1' ? 'point' : sp.shape === 'visible' ? 'visible' : /^self_/.test(sp.shape) ? 'self' : 'direct';
+      sp.shape === 'fan' ? 'fan' : sp.shape === 'point_r1' ? 'point' : sp.shape === 'visible' ? 'visible' : /^self_/.test(shp) ? 'self' : 'direct';
     var effKey = function (e) { return e.kind === 'status' ? (e.status === 'atk_down' ? 'atk_down' : 'status_' + e.status) : e.kind === 'wall' ? 'barrier' : e.kind; };
     var main = sp.effects[0];
     return {
@@ -14171,7 +14180,7 @@ header.top.mof-skill-head { display: flex; align-items: center; }
     var sp = rec.spell, g = rec.gen || {}, out = [];
     out.push(['珍しさ', RARITY[g.rarity] || '—']);
     out.push(['魔法の種類', uniq(sp.effects.map(function (e) { return e.kind === 'damage' ? '攻撃' : e.kind === 'status' ? '状態' : (e.kind === 'barrier' || e.kind === 'def_up' || e.kind === 'wall') ? '防御' : '回復'; })).join('・')]);
-    out.push(['届き方', SHAPE[sp.shape] || sp.shape]);
+    out.push(['届き方', sp.shape === 'bolt_single' && sp.area === 'r1' ? '弾（当たった敵のまわり 3×3）' : SHAPE[castShape(sp)] || sp.shape]);
     out.push(['範囲', AREA[sp.area] || sp.area]);
     out.push(['必要な魔力', String(sp.finalNeed)]);
     sp.effects.forEach(function (e, i) {
@@ -17635,7 +17644,7 @@ window.__PRACTICE_NEXT = (function () {
       if (m.slow > 0) o.slow = { turns: m.slow };
       // 攻撃力ダウン：本編は付けた T に 1 足して入れる（敵の番の前に 1 減らすため）。表示は残りの T
       if (m.adnT > 1) o.atk_down = { turns: m.adnT - 1 };
-      if (m.slip && m.slip.t > 0) o[PXN_SLIP[m.slip.nm] || 'poison'] = { turns: m.slip.t };
+      slipParts(m).forEach(function (q) { o[PXN_SLIP[q.nm] || 'poison'] = { turns: q.t }; });
       return o;
     }
     function allyStatuses(a) {
@@ -17654,7 +17663,7 @@ window.__PRACTICE_NEXT = (function () {
         return { turn: S.G.turn, floor: 1, map: { width: PR.W, height: PR.H, rows: PR.mapRows() }, units: units, installations: ins };
       } finally { off(); }
     }
-    function modeOf(sp) { var m = RT.SHAPE_TARGET[sp.shape].mode; return m === 'wall' ? 'point' : m; }
+    function modeOf(sp) { var m = RT.targetOf(sp).mode; return m === 'wall' ? 'point' : m; }
     function spellView(id) {
       var x = spells[id]; if (!x) return null;
       var sp = x.sp, main = sp.effects[0], SY = K.TABLES.SYNC;
@@ -17690,8 +17699,8 @@ window.__PRACTICE_NEXT = (function () {
         var pl = mnPlan(S.caster, x.sp, toChoice(ch) || {});
         if (!pl.ok) return { ok: false, code: 'CANNOT_TARGET', why: pl.why };
         var ids = pl.foes.concat(pl.mates).map(pxnId).filter(Boolean).map(function (u) { return { id: u }; });
-        var bolt = RT.SHAPE_TARGET[x.sp.shape].mode === 'direction' && x.sp.shape !== 'fan';
-        return { ok: true, affected: ids, cells: bolt ? pl.foes.map(function (m) { return [m.x, m.y]; }).concat(pl.walls.map(function (w) { return [w.x, w.y]; })) : pl.cells.map(function (c) { return c.slice(); }), path: bolt ? pl.cells.map(function (c) { return c.slice(); }) : [] };
+        var bolt = RT.targetOf(x.sp).mode === 'direction' && x.sp.shape !== 'fan';
+        return { ok: true, affected: ids, cells: bolt && pl.path ? pl.cells.filter(function (c) { return Math.max(Math.abs(c[0] - pl.center[0]), Math.abs(c[1] - pl.center[1])) <= RT.AREA_RADIUS[x.sp.area]; }) : bolt ? pl.foes.map(function (m) { return [m.x, m.y]; }).concat(pl.walls.map(function (w) { return [w.x, w.y]; })) : pl.cells.map(function (c) { return c.slice(); }), path: bolt ? (pl.path || pl.cells).map(function (c) { return c.slice(); }) : [] };
       } finally { off(); }
     }
     function friendly(sp) { return sp.subject === 'heal' || sp.subject === 'defense'; }
@@ -17703,7 +17712,7 @@ window.__PRACTICE_NEXT = (function () {
     }
     function defaultChoice(id) {
       var x = spells[id]; if (!x) return {};
-      var mode = RT.SHAPE_TARGET[x.sp.shape].mode, c = S.caster, ok = function (ch) { return plan(id, ch).ok; };
+      var mode = RT.targetOf(x.sp).mode, c = S.caster, ok = function (ch) { return plan(id, ch).ok; };
       if (mode === 'self') return {};
       if (mode === 'direction') {
         var gs = golems().slice().sort(function (a, b) { return cheb(c, a) - cheb(c, b); });
@@ -17747,13 +17756,18 @@ window.__PRACTICE_NEXT = (function () {
         mnTickParty();
         golems().forEach(function (m) {
           mnMistMon(m);
-          if (m.slip && m.slip.t > 0) {
-            var nm = PXN_SLIP[m.slip.nm] || 'poison';
-            pxnPush({ type: 'damage', target: m.mnId, applied: m.slip.d, source: nm });
-            tick(m, m.slip.d);
-            S.totals[m.mnId] = (S.totals[m.mnId] || 0) + m.slip.d;
-            m.slip.t--;
-            if (m.slip.t <= 0) delete m.slip;
+          // Ver 0.1.295：毒と火傷は、両方残ることがある（slip と slip.b）
+          var sl = slipParts(m);
+          sl.forEach(function (q, up) {
+            var nm = PXN_SLIP[q.nm] || 'poison';
+            pxnPush({ type: 'damage', target: m.mnId, applied: q.d, source: nm });
+            tick(m, q.d, up);
+            S.totals[m.mnId] = (S.totals[m.mnId] || 0) + q.d;
+            q.t--;
+          });
+          if (sl.length) {
+            sl = sl.filter(function (q) { return q.t > 0; });
+            if (sl[0]) { delete sl[0].b; m.slip = sl[0]; if (sl[1]) m.slip.b = sl[1]; } else delete m.slip;
           }
           ['sleep', 'frz2', 'stun', 'conf', 'slow', 'stunImm', 'sealImm'].forEach(function (k) { if (m[k] > 0 && m[k] < 900) m[k]--; });
           if (m.sealT > 0) { m.sealT--; if (m.sealT <= 0) m.sealed = false; }
@@ -17920,7 +17934,13 @@ const ELEM={
  poison:{nm:'毒',st:'毒',seal:'毒',col:'#b060ff',rgb:'180,100,255',turns:5,sfx:'epoison'}}
 const ELCHANCE=0.6,ELORDER=['bolt','ice','fire','poison'];
 const PSNPCT=0.01,PSNCAP=30;
-function applySlip(e,t,d,nm,by){if(!e||e.hp<=0)return;if(e.d&&e.d.elite==='rainbow'){popText(e,'効かない','#b8b0d8');return;}if(e.kind==='mon'&&String(nm).includes('毒'))d=Math.max(d,Math.min(PSNCAP,Math.round((e.maxHp||0)*PSNPCT)));if(e===P&&maouGuard()){popText(P,'無効','#e0a8ff');return;}e.slip={t,d:Math.max(1,Math.round(d)),nm,by};popText(e,nm,'#c8a0ff');stFx(e,nm==='火傷'?'fire':'poison');}
+function slipFam(nm){const s=String(nm||'毒'),f=/火傷|炎焼/.test(s),p=s.includes('毒');return f&&p?'both':f?'fire':'poison';}
+function slipParts(e){const s=e&&e.slip;return s?(s.b?[s,s.b]:[s]).filter(q=>q.t>0):[];}
+function slipRival(e,nm,mg){const f=slipFam(nm);return slipParts(e).find(q=>{const g=slipFam(q.nm);return f==='both'||g==='both'||f===g||!(mg||q.mg);})||null;}
+function applySlip(e,t,d,nm,by,mg){if(!e||e.hp<=0)return;if(e.d&&e.d.elite==='rainbow'){popText(e,'効かない','#b8b0d8');return;}if(e.kind==='mon'&&String(nm).includes('毒'))d=Math.max(d,Math.min(PSNCAP,Math.round((e.maxHp||0)*PSNPCT)));if(e===P&&maouGuard()){popText(P,'無効','#e0a8ff');return;}
+  const f=slipFam(nm),k=e.kind==='mon'&&f!=='both'?slipParts(e).find(q=>{const g=slipFam(q.nm);return g!=='both'&&g!==f&&(mg||q.mg);}):null;
+  e.slip={t,d:Math.max(1,Math.round(d)),nm,by};if(mg)e.slip.mg=1;if(k){delete k.b;e.slip.b=k;}
+  popText(e,nm,'#c8a0ff');stFx(e,nm==='火傷'?'fire':'poison');}
 function cureOne(c){ // Ver 0.1.9：かかっている状態異常から、ランダムに1つだけ治す（浄化の息吹）
   const L=[];if(c.est)for(const el of ELORDER)if(c.est[el]&&c.est[el].t>0)L.push('e:'+el);if(c.slip&&c.slip.t>0)L.push('slip');if(c.sleep>0)L.push('sleep');if(c.conf>0)L.push('conf');
   if(!L.length)return false;const k=pick(L);if(k==='slip')delete c.slip;else if(k==='sleep')c.sleep=0;else if(k==='conf')c.conf=0;else{const el=k.slice(2);delete c.est[el];if(el==='ice')c.frz=false;}
@@ -18040,8 +18060,8 @@ function mnWallCellWhy(a,x,y){
 }
 // 計画：その選び方で、どこに・だれに当たるか（乱数は使わない。確定のときにもう一度作って、今も成り立つか確かめる）
 function mnPlan(a,sp,choice){
-  const T=mnRT().SHAPE_TARGET[sp.shape],fr=mnFriendly(sp);
-  let cells=[],foes=[],mates=[],walls=[],center=null;
+  const T=mnRT().targetOf(sp),fr=mnFriendly(sp);
+  let cells=[],foes=[],mates=[],walls=[],center=null,path=null;
   if(T.mode==='self'){
     cells=mnAreaOf(a.x,a.y,sp.area);
     center=[a.x,a.y];
@@ -18049,7 +18069,12 @@ function mnPlan(a,sp,choice){
     const d=choice&&choice.dir;
     if(!d||(!d[0]&&!d[1]))return{ok:false,why:'向きをえらんでいない'};
     if(sp.shape==='fan'){cells=fanTiles(a.x,a.y,d).filter(c=>mnTerrain(c[0],c[1])&&G.vis[I(c[0],c[1])]&&mnSight(a,c[0],c[1]));}
-    else{const b=mnBoltPath(a,d,T.range,sp.traits.indexOf('pierce')>=0);cells=b.cells;foes=b.foes;walls=b.walls;}
+    else{const b=mnBoltPath(a,d,T.range,sp.traits.indexOf('pierce')>=0);cells=b.cells;foes=b.foes;walls=b.walls;
+      // Ver 0.1.295（ユーザーの決定）：散り砂で 3×3 になった、まっすぐの弾は、当たった敵を中心に 3×3 へ当てる（前は 1 体にしか当たらなかった）。path＝弾の道
+      if(foes.length&&sp.traits.indexOf('pierce')<0&&mnRT().AREA_RADIUS[sp.area]>0){
+        const h=foes[0],bs=mnAreaOf(h.x,h.y,sp.area);
+        path=cells;center=[h.x,h.y];foes=[h].concat(mnFoesIn(bs).filter(m=>m!==h));walls=sp.effects[0].kind==='damage'?mnWallsIn(bs):[];
+        cells=bs.concat(path.filter(c=>!bs.some(q=>q[0]===c[0]&&q[1]===c[1])));}}
   }else if(T.mode==='unit'){
     const t=choice&&mnById(choice.target);
     if(!t)return{ok:false,why:'相手をえらんでいない'};
@@ -18080,7 +18105,21 @@ function mnPlan(a,sp,choice){
   }
   if(fr&&!mates.length)return{ok:false,why:'範囲に味方がいない'};
   if(!fr&&!foes.length&&!walls.length)return{ok:false,why:'範囲に敵がいない'};
-  return{ok:true,cells,foes,mates,walls,center};
+  return{ok:true,cells,foes,mates,walls,center,path};
+}
+// Ver 0.1.295（ユーザーの決定）：味方へ向ける魔法・壁に付いた追加の状態異常が届くマス。魔法の範囲の中。1 人用は、その味方のまわり 3×3・壁は、壁のまわり 3×3
+function mnNearCells(sp,pl){
+  if(!sp.effects.some(e=>e.slot==='added'&&e.kind==='status'))return[];
+  if(sp.delivery==='wall')return mnAreaCells(pl.center[0],pl.center[1],1);
+  if(!mnFriendly(sp)||sp.delivery==='mist')return[];
+  if(sp.area!=='single')return pl.cells;
+  return pl.mates.length?mnAreaCells(pl.mates[0].x,pl.mates[0].y,1):[];
+}
+function mnNearStatus(a,sp,pl){
+  const cells=mnNearCells(sp,pl);if(!cells.length||G.over)return;
+  // 火傷のダメージの元になる威力：同じ魔力の攻撃魔法の標準（1 人用と壁は 3×3 として）
+  const sr=window.MagicWorkshop.generationNext.calc.attackPower({band:sp.genBand,growthType:'standard',area:sp.area==='single'?'r1':sp.area,level:a.lv||1}),ref=sr.ok&&!sr.partial?sr.power:0;
+  for(const t of mnFoesIn(cells))for(const e of sp.effects)if(e.slot==='added'&&e.kind==='status'&&G.mons.includes(t)&&t.hp>0&&!G.over)mnStatus(t,e,a,ref);
 }
 function mnById(id){if(id==='P')return P;return allies.find(q=>mnUid(q)===id)||G.mons.find(m=>m.mnId===id)||null;}
 function mnHasAdded(sp,kind){return sp.effects.some(e=>e.slot==='added'&&e.kind===kind);}
@@ -18148,9 +18187,10 @@ function mnStatus(t,e,a,refPower,force){
   else if(s==='atk_down'){const was=t.adn||0;atkDown(t,r.amount/100,r.turns+1);if((t.adn||0)>=r.amount/100&&!(was>r.amount/100))msg(nm+'の攻撃力が'+r.amount+'%下がった（'+r.turns+'ターン）','good');}
   else if(MN_DOTNM[s]){
     const d=R.dotAmount(e,refPower,t.maxHp);if(!d.ok)return'immune';
-    const o=t.slip&&t.slip.t>0?t.slip:null,nmd=MN_DOTNM[s];
+    // Ver 0.1.295：毒と火傷は別々に残る。比べるのは、同じ仲間（毒と猛毒・火傷と炎焼）だけ
+    const nmd=MN_DOTNM[s],o=slipRival(t,nmd,1);
     if(o&&o.d*o.t>=d.perTick*d.ticks){msg(nm+'には、もっと強い継続のダメージが残っている','info');return'applied';}
-    applySlip(t,d.ticks,d.perTick,nmd,a.key);
+    applySlip(t,d.ticks,d.perTick,nmd,a.key,1);
     msg(nm+'は'+nmd+'になった（'+d.ticks+'ターン・毎ターン'+d.perTick+'）','good');
   }
   return'applied';
@@ -18694,11 +18734,13 @@ function mnApply(a,sp,pl,rv){
     if(w.unique&&typeof UQFX!=='undefined'&&UQFX[w.unique])uqAsk(w.unique,{w:{x:w.x,y:w.y},mates:[P].concat(allies).filter(e=>e&&e.hp>0&&!(e.down>0)&&cheb(e,w)<=1).map(e=>({x:e.x,y:e.y}))});
     fx([[c[0],c[1]]],'rgba(160,200,255,0.7)');
     msg('魔法の壁ができた（HP '+hp.hp+'・'+R.WALL.turns+'ターン）','good');
-    // 追加の回復・解除は、置いたときに唱えた仲間へ 1 回（壁の HP は回復しない）
+    // 追加の回復・継続回復・解除は、置いたときに唱えた仲間へ（壁の HP は回復しない）
     for(const e of added){
       if(e.kind==='heal'){const h=R.healAmount(e,a.key,a.maxHp);if(h.ok)mnHealUnit(a,h.amount);}
+      else if(e.kind==='regen'){const h=R.healAmount(e,a.key,a.maxHp,{regen:true});if(h.ok){mnHealUnit(a,h.amount);mnSetRegen(a,h.amount,sp.fixtureId+'|'+a.key+'|added');}}
       else if(e.kind==='cure'){if(mnRoll(crc))mnCure(a);}
     }
+    mnNearStatus(a,sp,pl);
     doRevive();
     return;
   }
@@ -18778,6 +18820,7 @@ function mnApply(a,sp,pl,rv){
       else if(x.kind==='cure'){if(mnRoll(crc))mnCure(e);}
     }
   }
+  mnNearStatus(a,sp,pl);
   doRevive();
 }
 
@@ -18814,7 +18857,7 @@ function mnPick(a,sp){
   mnTarget(a,sp,{});
 }
 function mnTarget(a,sp,choice){
-  const T=mnRT().SHAPE_TARGET[sp.shape];
+  const T=mnRT().targetOf(sp);
   if(T.mode==='self'){mnConfirm(a,sp,choice);return;}
   if(T.mode==='direction'){
     // はじめの向き：敵へ向ける魔法はいちばん近い見えている敵の方
@@ -18836,7 +18879,7 @@ function mnTarget(a,sp,choice){
 }
 const MN_DIRS=[[[0,-1],'↑'],[[1,-1],'↗'],[[1,0],'→'],[[1,1],'↘'],[[0,1],'↓'],[[-1,1],'↙'],[[-1,0],'←'],[[-1,-1],'↖']];
 function mnChoiceFor(sp,choice,c){
-  const T=mnRT().SHAPE_TARGET[sp.shape],o=Object.assign({},choice);
+  const T=mnRT().targetOf(sp),o=Object.assign({},choice);
   if(T.mode==='unit'){const e=entityAt(c.x,c.y);o.target=e?mnUid(e):null;}
   else o.cell=[c.x,c.y];
   return o;
@@ -18844,6 +18887,8 @@ function mnChoiceFor(sp,choice,c){
 function mnShowArea(a,sp,pl,focus){
   const col=mnFriendly(sp)?'120,230,140':'200,150,255';
   const cells=(pl&&pl.cells||[]).map(c=>[c[0],c[1],1]);
+  // 1 人用・壁の追加の状態異常が届くマスは、敵へ向ける魔法の色で
+  if(pl&&pl.ok&&(sp.area==='single'||sp.delivery==='wall'))for(const c of mnNearCells(sp,pl))if(!cells.some(q=>q[0]===c[0]&&q[1]===c[1]))cells.push([c[0],c[1],0,'200,150,255']);
   if(focus)cells.push([focus[0],focus[1],2,'255,236,140']);
   G.skPrev={a,s:{id:'mn:'+sp.fixtureId},R:{col,cells},focus:focus||[a.x,a.y],hud:true};
 }
@@ -18859,7 +18904,7 @@ function mnDirMenu(a,sp,choice){
 }
 function mnCursor(a,sp,choice,c,sel){
   closeAll();
-  const T=mnRT().SHAPE_TARGET[sp.shape],ch=mnChoiceFor(sp,choice,c),pl=mnPlan(a,sp,ch);
+  const T=mnRT().targetOf(sp),ch=mnChoiceFor(sp,choice,c),pl=mnPlan(a,sp,ch);
   mnShowArea(a,sp,pl.ok?pl:{cells:[]},[c.x,c.y]);
   const go=(dx,dy,i)=>()=>{const n={x:c.x+dx,y:c.y+dy};mnCursor(a,sp,choice,inb(n.x,n.y)&&Math.max(Math.abs(n.x-a.x),Math.abs(n.y-a.y))<=Math.max(T.range,1)?n:c,i);};
   const items=[{label:'↑ 上へ',action:go(0,-1,0)},{label:'↓ 下へ',action:go(0,1,1)},{label:'← 左へ',action:go(-1,0,2)},{label:'→ 右へ',action:go(1,0,3)},
@@ -18892,7 +18937,8 @@ function mnConfirm(a,sp,choice){
   if(mnHasAdded(sp,'revive'))lines.push('追加：蘇生（'+chanceWord(R.cureReviveChance(a.key).chance,'成功')+'）'+(choice.revive?'（'+ALLY[choice.revive].name+'）':'（気絶した仲間がいない）'));
   // Ver 0.1.214：ユニークスキル（突然変異）の名前と説明
   if(mnUq(sp))lines.push('〈'+mnUqName(sp)+'〉'+mnRT().UNIQUE[sp.unique].desc);
-  const who=mnFriendly(sp)?'味方 '+pl.mates.length+'人':sp.delivery==='wall'?'':'敵 '+pl.foes.length+(pl.walls.length?'・壁 '+pl.walls.length:'');
+  const nst=sp.effects.some(e=>e.slot==='added'&&e.kind==='status'),nr=nst&&(sp.delivery==='wall'||(mnFriendly(sp)&&sp.delivery!=='mist'))?'敵 '+mnFoesIn(mnNearCells(sp,pl)).length:'';
+  const who=sp.delivery==='wall'?nr:mnFriendly(sp)?'味方 '+pl.mates.length+'人'+(nr?'・'+nr:''):'敵 '+pl.foes.length+(pl.walls.length?'・壁 '+pl.walls.length:'');
   openMenu({title:a.name+'「'+sp.name+'」',tcol:'#9fe8ff',text:(who?'当たる：'+who+'\n':'')+lines.join('\n')+'\n技ゲージ '+mnNeed(sp)+'（使うと 0）・1ターン',bottom:true,skp:true,items:[
     {label:'使う',col:'#ffd24a',action:()=>{G.skPrev=null;closeAll();mnCast(a,sp,choice);}},
     {label:'もどる',action:()=>{G.skPrev=null;closeAll();mnTarget(a,sp,{revive:choice.revive});}}]});
@@ -20287,9 +20333,10 @@ window.__PRACTICE_LOG = (function () {
   var START = 'さて……どんな魔法が生まれたか、見せてもらおう。';
   var LINES = { common: 'うむ、きちんと形になっておる。まずはここからじゃ。', uncommon: 'ほう。粗さは残るが、ひとつ光るものがある。', rare: 'よい出来じゃ。扱い方次第では、長く頼れる魔法になろう。', epic: '……見事じゃ。ここまで整った魔法は、そう生まれるものではない。',
     // Ver 0.1.211：レジェンドの解禁に合わせて足した。前の工房の鑑定の台詞（appraisal-flow.js の LINES.legend の最後の行）と同じ
-    legendary: 'レジェンド――わしも、そう何度も目にしたことはない。' };
+    // Ver 0.1.294（ユーザーの依頼）：大老師が珍しさの名前「レジェンド」を口にしないように、頭の「レジェンド――」を外した（珍しさは、下の札で見せる）
+    legendary: 'わしも、そう何度も目にしたことはない。' };
   // Ver 0.1.212（ユーザーの依頼）：レジェンドの誕生の演出（Phase 3 の前の工房の流れと同じ順番・台詞・音）
-  // 誕生の絵（タップか 3 秒で進む）→ 大老師「……見事じゃ」（エピックの言葉）→「……待て。」→「まだ終わっておらん…」→ 再鑑定の音 →「……やはり、そうか。」→「これは使い手と…」→ 珍しさに「レジェンド」と音 →「レジェンド――…」
+  // 誕生の絵（タップか 3 秒で進む）→ 大老師「……見事じゃ」（エピックの言葉）→「……待て。」→「まだ終わっておらん…」→ 再鑑定の音 →「……やはり、そうか。」→「これは使い手と…」→ 珍しさに「レジェンド」と音 →「わしも、そう何度も…」
   // 台詞は magic-workshop/js/ui/appraisal-flow.js の LINES.legend と同じ（正式の工房はその部品を読まないので写す）。間は TIMING.legendLineMs（1300）・legendRevealLineMs（400）と同じ
   var LEGEND = ['……待て。', 'まだ終わっておらん。この魔法、奥にもう一つ脈動を隠しておる。', '……やはり、そうか。', 'これは使い手とともに、なお姿を変えてゆく魔法じゃ。'];
   var LEG_LINE_MS = 1300, LEG_REVEAL_LINE_MS = 400, LEG_BIRTH_MS = 3000;
@@ -21487,7 +21534,7 @@ const esc=t=>String(t),ftNo=()=>{},fixedBlocked=()=>false,dexItem=ftNo,dexMon=ft
 
 
 const $=id=>document.getElementById(id);
-const GAMEVER='Ver 0.1.293'; // タイトル画面の右下に表示（更新のたびに上げる）
+const GAMEVER='Ver 0.1.295'; // タイトル画面の右下に表示（更新のたびに上げる）
 // タイトルの版の近くに出す、更新の日付と知らせ（Ver 0.1.223・ユーザーの依頼）。版ごとに書きかえる
 // Ver 0.1.227：更新のお知らせの一覧（ユーザーの文。新しいものが上）。タイトルの「詳細を見る」で出す。版ごとに上に足す
 const GAMENEWS_LIST=[
@@ -23850,10 +23897,11 @@ function estOn(c){if(!c||!c.est)return null;for(const el of ELORDER)if(c.est[el]
 const STDOT=['poison','toxic','burn','ensho','chill','shock','sleep','confuse','seal','slow','atk_down','def_up','atk_up','regen','barrier','taunt'];
 function statusKeys(e){
   if(!e||!(e.hp>0)||e.down>0)return[];
-  const S=e.est||{},on=el=>!!(S[el]&&S[el].t>0),nm=e.slip&&e.slip.t>0?String(e.slip.nm||''):'',mon=e.kind==='mon',team=e===P||e.kind==='ally',K={};
+  const S=e.est||{},on=el=>!!(S[el]&&S[el].t>0),mon=e.kind==='mon',team=e===P||e.kind==='ally',K={};
   // 継続ダメージ（slip）の名前：猛毒・冥府の毒＝猛毒、炎焼＝炎焼、ほかの「毒」「火傷」（「火傷・毒」は両方）
-  if(nm==='猛毒'||nm==='冥府の毒')K.toxic=1;else if(nm.includes('毒'))K.poison=1;
-  if(nm==='炎焼')K.ensho=1;else if(nm.includes('火傷'))K.burn=1;
+  for(const q of slipParts(e)){const nm=String(q.nm||'');
+    if(nm==='猛毒'||nm==='冥府の毒')K.toxic=1;else if(nm.includes('毒'))K.poison=1;
+    if(nm==='炎焼')K.ensho=1;else if(nm.includes('火傷'))K.burn=1;}
   if(on('poison'))K.poison=1;
   if(on('fire'))K.burn=1;
   if(on('ice')||(mon&&e.frz2>0))K.chill=1;
@@ -23970,10 +24018,26 @@ function drawBolts(t,cpx,cpy){ // 雷：空から稲妻が落ちる
 /* ---- 毒のスリップダメージ（古い仕組み。中断データのため残す） ---- */
 // Ver 0.1.139：毒のダメージ（ユーザーの依頼）。敵にかける毒も最大HPの1%（前の強さのほうが大きいときは、そちら）。HPの多いボスで強くなりすぎないよう、1%の分は1ターン PSNCAP まで（仮）
 const PSNPCT=0.01,PSNCAP=30;
-function applySlip(e,t,d,nm,by){if(!e||e.hp<=0)return;if(e.d&&e.d.elite==='rainbow'){popText(e,'効かない','#b8b0d8');return;}if(e.kind==='mon'&&String(nm).includes('毒'))d=Math.max(d,Math.min(PSNCAP,Math.round((e.maxHp||0)*PSNPCT)));if(e===P&&maouGuard()){popText(P,'無効','#e0a8ff');return;}e.slip={t,d:Math.max(1,Math.round(d)),nm,by};popText(e,nm,'#c8a0ff');stFx(e,nm==='火傷'?'fire':'poison');}
+// Ver 0.1.295（ユーザーの決定）：作った魔法の毒と火傷は、敵に両方とも残る。1 つめは e.slip、2 つめは e.slip.b（敵だけ）。mg:1＝作った魔法が付けたもの。
+// 仲間の技・武器どうしの毒と火傷は、今までどおり、新しいほうに入れかわる
+function slipFam(nm){const s=String(nm||'毒'),f=/火傷|炎焼/.test(s),p=s.includes('毒');return f&&p?'both':f?'fire':'poison';}
+function slipParts(e){const s=e&&e.slip;return s?(s.b?[s,s.b]:[s]).filter(q=>q.t>0):[];}
+// nm を付けると入れかわる、今の継続ダメージ（なければ null）
+function slipRival(e,nm,mg){const f=slipFam(nm);return slipParts(e).find(q=>{const g=slipFam(q.nm);return f==='both'||g==='both'||f===g||!(mg||q.mg);})||null;}
+function applySlip(e,t,d,nm,by,mg){if(!e||e.hp<=0)return;if(e.d&&e.d.elite==='rainbow'){popText(e,'効かない','#b8b0d8');return;}if(e.kind==='mon'&&String(nm).includes('毒'))d=Math.max(d,Math.min(PSNCAP,Math.round((e.maxHp||0)*PSNPCT)));if(e===P&&maouGuard()){popText(P,'無効','#e0a8ff');return;}
+  const f=slipFam(nm),k=e.kind==='mon'&&f!=='both'?slipParts(e).find(q=>{const g=slipFam(q.nm);return g!=='both'&&g!==f&&(mg||q.mg);}):null;
+  e.slip={t,d:Math.max(1,Math.round(d)),nm,by};if(mg)e.slip.mg=1;if(k){delete k.b;e.slip.b=k;}
+  popText(e,nm,'#c8a0ff');stFx(e,nm==='火傷'?'fire':'poison');}
 // Ver 0.1.197：継続ダメージでは眠りから起こさない（noWake）
 function slipTick(e){return noWake(()=>slipTick0(e));}
-function slipTick0(e){const s=e.slip;if(!s||!(s.t>0))return;s.t--;const d=s.d,nm=s.nm||'毒';if(s.t<=0)delete e.slip;
+function slipTick0(e){const s=e.slip;if(!s||!(s.t>0))return;const b=s.b;s.t--;if(s.t<=0){if(b&&b.t>0)e.slip=b;else delete e.slip;}
+  slipHit(e,s);
+  // 2 つめ（毒と火傷の、もう片方）。1 つめで倒れた・イベントで消えたときは何もしない
+  if(!b||!(b.t>0)||G.over||!(e.hp>0)||!G.mons.includes(e)||!(e.slip===b||(e.slip&&e.slip.b===b)))return;
+  b.t--;if(b.t<=0){if(e.slip===b)delete e.slip;else delete e.slip.b;}
+  // 2 つの数字が重ならないように、2 つめは少し上に出す
+  const n=(G.pops||[]).length;slipHit(e,b);if(G&&G.pops)for(const p of G.pops.slice(n))p.y-=11;}
+function slipHit(e,s){const d=s.d,nm=s.nm||'毒';
   if(e===P){msg(nm+'で '+d+' のダメージを受けた','bad');damagePlayer(d,nm);}
   else if(e.kind==='ally'){if(e.down>0)return;msg(e.name+'は'+nm+'で'+d+'のダメージ','bad');dmgAlly(e,d);}
   else{const k=s.by==='P'?P:allies.find(a=>a.key===s.by)||null;msg(e.name+'は'+nm+'で'+d+'のダメージ');dmgMon(e,d,k);}}
@@ -24781,7 +24845,7 @@ function doSkill(a,k){
   if(k.id==='powder'||k.id==='hellp'||k.id==='maoup'){const foes=foesV(),[cx,cy]=ctr(a),T={powder:{p:2+a.lv*0.5,dn:0.1},hellp:{p:4+a.lv,dn:0.2,heal:0.3},maoup:{p:6+a.lv*1.3,dn:0.3,heal:0.5}}[k.id];
     burst(cx,cy,40,k.id==='maoup'?'#ffd24a':'#d8a0ff',70,1.4,-6,true);burst(cx,cy,20,k.id==='hellp'?'#ff6a4a':'#f0d020',50,1.2,-4,true);
     if(!foes.length)msg('しかし敵は見当たらなかった');let n=0;
-    for(const m of foes){fx([[m.x,m.y]],'rgba(200,140,255,0.6)');{const pd=Math.max(1,Math.floor(T.p)),o=m.slip&&m.slip.t>0?m.slip:null;applySlip(m,o?Math.max(o.t,3):3,o&&o.by===a.key?Math.max(o.d,pd):pd,k.id==='powder'?'紫霧の毒':'冥府の毒',a.key);}
+    for(const m of foes){fx([[m.x,m.y]],'rgba(200,140,255,0.6)');{const pd=Math.max(1,Math.floor(T.p)),o=slipRival(m,'毒');applySlip(m,o?Math.max(o.t,3):3,o&&o.by===a.key?Math.max(o.d,pd):pd,k.id==='powder'?'紫霧の毒':'冥府の毒',a.key);}
       // Ver 0.1.197：ボスへの攻撃力ダウンは確率 50%・2 ターン（下げる量はそのまま。ユーザーの決定）。
       // 残りは敵の行動の最初に 1 減るので、2 回の攻撃に効くよう 3 を入れる（ほかの敵の 5 はそのまま）
       // Ver 0.1.8：毒は小数を切り捨て。すでに毒なら長いほうの残りターン
@@ -26567,7 +26631,7 @@ function drawEnt(e,t,cpx,cpy,lights){
   const bx=Math.round(e.rx*TS-cpx+ox+hx),by=Math.round(e.ry*TS-cpy+oy);
   const sx=bx+12-Math.round(w/2),sy=Math.round(e.ry*TS-cpy)+24-h+Math.round(oy)+(flyer?0:0); // 足元（下中央）は今まで通り
   ctx.globalAlpha=flyer?0.2:0.35;ctx.drawImage(MISC.shadow,Math.round(e.rx*TS-cpx+ox)+12-Math.round(12*sc),Math.round(e.ry*TS-cpy)+18,Math.round(24*sc),8);ctx.globalAlpha=1;
-  {const el=estOn(e)||(e.slip&&e.slip.t>0&&e.kind!=='mon'?'poison':null)||(e.kind==='mon'?(e.stun>0?'bolt':e.frz2>0?'ice':e.slip&&e.slip.t>0&&e.slip.nm==='火傷'?'fire':null):null);if(el){const ti=tintOf(img,ELEM[el].col);ctx.globalAlpha=0.75+0.25*Math.sin(t/140);for(const[ox2,oy2]of[[-1,0],[1,0],[0,-1],[0,1]])drawSpr(ti,sx+ox2,sy+oy2,w,fl,h);ctx.globalAlpha=1;
+  {const el=estOn(e)||(e.slip&&e.slip.t>0&&e.kind!=='mon'?'poison':null)||(e.kind==='mon'?(e.stun>0?'bolt':e.frz2>0?'ice':slipParts(e).some(q=>q.nm==='火傷')?'fire':null):null);if(el){const ti=tintOf(img,ELEM[el].col);ctx.globalAlpha=0.75+0.25*Math.sin(t/140);for(const[ox2,oy2]of[[-1,0],[1,0],[0,-1],[0,1]])drawSpr(ti,sx+ox2,sy+oy2,w,fl,h);ctx.globalAlpha=1;
     if(Math.random()<0.12)PS().push({x:(e.rx+0.2+Math.random()*0.6)*TS,y:(e.ry+0.3+Math.random()*0.5)*TS,vx:0,vy:el==='fire'?-16:el==='ice'?4:-6,g:0,life:0.7,max:0.7,col:ELEM[el].col,s:1,glow:true});}}
   // Ver 0.1.234：魔王化のラズは、体のまわりに紫のオーラ（ゆっくり明滅。今までの紫の光と粒はそのまま・ユーザーの依頼）
   if(e===P&&(key==='maou'||key==='maouS')){const ti=tintOf(img,'#b060ff');ctx.globalAlpha=0.45+0.25*Math.sin(t/200);for(const[ox2,oy2]of[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]])drawSpr(ti,sx+ox2,sy+oy2,w,fl,h);ctx.globalAlpha=1;}
@@ -27884,8 +27948,8 @@ function mnWallCellWhy(a,x,y){
 }
 // 計画：その選び方で、どこに・だれに当たるか（乱数は使わない。確定のときにもう一度作って、今も成り立つか確かめる）
 function mnPlan(a,sp,choice){
-  const T=mnRT().SHAPE_TARGET[sp.shape],fr=mnFriendly(sp);
-  let cells=[],foes=[],mates=[],walls=[],center=null;
+  const T=mnRT().targetOf(sp),fr=mnFriendly(sp);
+  let cells=[],foes=[],mates=[],walls=[],center=null,path=null;
   if(T.mode==='self'){
     cells=mnAreaOf(a.x,a.y,sp.area);
     center=[a.x,a.y];
@@ -27893,7 +27957,12 @@ function mnPlan(a,sp,choice){
     const d=choice&&choice.dir;
     if(!d||(!d[0]&&!d[1]))return{ok:false,why:'向きをえらんでいない'};
     if(sp.shape==='fan'){cells=fanTiles(a.x,a.y,d).filter(c=>mnTerrain(c[0],c[1])&&G.vis[I(c[0],c[1])]&&mnSight(a,c[0],c[1]));}
-    else{const b=mnBoltPath(a,d,T.range,sp.traits.indexOf('pierce')>=0);cells=b.cells;foes=b.foes;walls=b.walls;}
+    else{const b=mnBoltPath(a,d,T.range,sp.traits.indexOf('pierce')>=0);cells=b.cells;foes=b.foes;walls=b.walls;
+      // Ver 0.1.295（ユーザーの決定）：散り砂で 3×3 になった、まっすぐの弾は、当たった敵を中心に 3×3 へ当てる（前は 1 体にしか当たらなかった）。path＝弾の道
+      if(foes.length&&sp.traits.indexOf('pierce')<0&&mnRT().AREA_RADIUS[sp.area]>0){
+        const h=foes[0],bs=mnAreaOf(h.x,h.y,sp.area);
+        path=cells;center=[h.x,h.y];foes=[h].concat(mnFoesIn(bs).filter(m=>m!==h));walls=sp.effects[0].kind==='damage'?mnWallsIn(bs):[];
+        cells=bs.concat(path.filter(c=>!bs.some(q=>q[0]===c[0]&&q[1]===c[1])));}}
   }else if(T.mode==='unit'){
     const t=choice&&mnById(choice.target);
     if(!t)return{ok:false,why:'相手をえらんでいない'};
@@ -27924,7 +27993,21 @@ function mnPlan(a,sp,choice){
   }
   if(fr&&!mates.length)return{ok:false,why:'範囲に味方がいない'};
   if(!fr&&!foes.length&&!walls.length)return{ok:false,why:'範囲に敵がいない'};
-  return{ok:true,cells,foes,mates,walls,center};
+  return{ok:true,cells,foes,mates,walls,center,path};
+}
+// Ver 0.1.295（ユーザーの決定）：味方へ向ける魔法・壁に付いた追加の状態異常が届くマス。魔法の範囲の中。1 人用は、その味方のまわり 3×3・壁は、壁のまわり 3×3
+function mnNearCells(sp,pl){
+  if(!sp.effects.some(e=>e.slot==='added'&&e.kind==='status'))return[];
+  if(sp.delivery==='wall')return mnAreaCells(pl.center[0],pl.center[1],1);
+  if(!mnFriendly(sp)||sp.delivery==='mist')return[];
+  if(sp.area!=='single')return pl.cells;
+  return pl.mates.length?mnAreaCells(pl.mates[0].x,pl.mates[0].y,1):[];
+}
+function mnNearStatus(a,sp,pl){
+  const cells=mnNearCells(sp,pl);if(!cells.length||G.over)return;
+  // 火傷のダメージの元になる威力：同じ魔力の攻撃魔法の標準（1 人用と壁は 3×3 として）
+  const sr=window.MagicWorkshop.generationNext.calc.attackPower({band:sp.genBand,growthType:'standard',area:sp.area==='single'?'r1':sp.area,level:a.lv||1}),ref=sr.ok&&!sr.partial?sr.power:0;
+  for(const t of mnFoesIn(cells))for(const e of sp.effects)if(e.slot==='added'&&e.kind==='status'&&G.mons.includes(t)&&t.hp>0&&!G.over)mnStatus(t,e,a,ref);
 }
 function mnById(id){if(id==='P')return P;return allies.find(q=>mnUid(q)===id)||G.mons.find(m=>m.mnId===id)||null;}
 function mnHasAdded(sp,kind){return sp.effects.some(e=>e.slot==='added'&&e.kind===kind);}
@@ -27992,9 +28075,10 @@ function mnStatus(t,e,a,refPower,force){
   else if(s==='atk_down'){const was=t.adn||0;atkDown(t,r.amount/100,r.turns+1);if((t.adn||0)>=r.amount/100&&!(was>r.amount/100))msg(nm+'の攻撃力が'+r.amount+'%下がった（'+r.turns+'ターン）','good');}
   else if(MN_DOTNM[s]){
     const d=R.dotAmount(e,refPower,t.maxHp);if(!d.ok)return'immune';
-    const o=t.slip&&t.slip.t>0?t.slip:null,nmd=MN_DOTNM[s];
+    // Ver 0.1.295：毒と火傷は別々に残る。比べるのは、同じ仲間（毒と猛毒・火傷と炎焼）だけ
+    const nmd=MN_DOTNM[s],o=slipRival(t,nmd,1);
     if(o&&o.d*o.t>=d.perTick*d.ticks){msg(nm+'には、もっと強い継続のダメージが残っている','info');return'applied';}
-    applySlip(t,d.ticks,d.perTick,nmd,a.key);
+    applySlip(t,d.ticks,d.perTick,nmd,a.key,1);
     msg(nm+'は'+nmd+'になった（'+d.ticks+'ターン・毎ターン'+d.perTick+'）','good');
   }
   return'applied';
@@ -28538,11 +28622,13 @@ function mnApply(a,sp,pl,rv){
     if(w.unique&&typeof UQFX!=='undefined'&&UQFX[w.unique])uqAsk(w.unique,{w:{x:w.x,y:w.y},mates:[P].concat(allies).filter(e=>e&&e.hp>0&&!(e.down>0)&&cheb(e,w)<=1).map(e=>({x:e.x,y:e.y}))});
     fx([[c[0],c[1]]],'rgba(160,200,255,0.7)');
     msg('魔法の壁ができた（HP '+hp.hp+'・'+R.WALL.turns+'ターン）','good');
-    // 追加の回復・解除は、置いたときに唱えた仲間へ 1 回（壁の HP は回復しない）
+    // 追加の回復・継続回復・解除は、置いたときに唱えた仲間へ（壁の HP は回復しない）
     for(const e of added){
       if(e.kind==='heal'){const h=R.healAmount(e,a.key,a.maxHp);if(h.ok)mnHealUnit(a,h.amount);}
+      else if(e.kind==='regen'){const h=R.healAmount(e,a.key,a.maxHp,{regen:true});if(h.ok){mnHealUnit(a,h.amount);mnSetRegen(a,h.amount,sp.fixtureId+'|'+a.key+'|added');}}
       else if(e.kind==='cure'){if(mnRoll(crc))mnCure(a);}
     }
+    mnNearStatus(a,sp,pl);
     doRevive();
     return;
   }
@@ -28622,6 +28708,7 @@ function mnApply(a,sp,pl,rv){
       else if(x.kind==='cure'){if(mnRoll(crc))mnCure(e);}
     }
   }
+  mnNearStatus(a,sp,pl);
   doRevive();
 }
 
@@ -28658,7 +28745,7 @@ function mnPick(a,sp){
   mnTarget(a,sp,{});
 }
 function mnTarget(a,sp,choice){
-  const T=mnRT().SHAPE_TARGET[sp.shape];
+  const T=mnRT().targetOf(sp);
   if(T.mode==='self'){mnConfirm(a,sp,choice);return;}
   if(T.mode==='direction'){
     // はじめの向き：敵へ向ける魔法はいちばん近い見えている敵の方
@@ -28680,7 +28767,7 @@ function mnTarget(a,sp,choice){
 }
 const MN_DIRS=[[[0,-1],'↑'],[[1,-1],'↗'],[[1,0],'→'],[[1,1],'↘'],[[0,1],'↓'],[[-1,1],'↙'],[[-1,0],'←'],[[-1,-1],'↖']];
 function mnChoiceFor(sp,choice,c){
-  const T=mnRT().SHAPE_TARGET[sp.shape],o=Object.assign({},choice);
+  const T=mnRT().targetOf(sp),o=Object.assign({},choice);
   if(T.mode==='unit'){const e=entityAt(c.x,c.y);o.target=e?mnUid(e):null;}
   else o.cell=[c.x,c.y];
   return o;
@@ -28688,6 +28775,8 @@ function mnChoiceFor(sp,choice,c){
 function mnShowArea(a,sp,pl,focus){
   const col=mnFriendly(sp)?'120,230,140':'200,150,255';
   const cells=(pl&&pl.cells||[]).map(c=>[c[0],c[1],1]);
+  // 1 人用・壁の追加の状態異常が届くマスは、敵へ向ける魔法の色で
+  if(pl&&pl.ok&&(sp.area==='single'||sp.delivery==='wall'))for(const c of mnNearCells(sp,pl))if(!cells.some(q=>q[0]===c[0]&&q[1]===c[1]))cells.push([c[0],c[1],0,'200,150,255']);
   if(focus)cells.push([focus[0],focus[1],2,'255,236,140']);
   G.skPrev={a,s:{id:'mn:'+sp.fixtureId},R:{col,cells},focus:focus||[a.x,a.y],hud:true};
 }
@@ -28703,7 +28792,7 @@ function mnDirMenu(a,sp,choice){
 }
 function mnCursor(a,sp,choice,c,sel){
   closeAll();
-  const T=mnRT().SHAPE_TARGET[sp.shape],ch=mnChoiceFor(sp,choice,c),pl=mnPlan(a,sp,ch);
+  const T=mnRT().targetOf(sp),ch=mnChoiceFor(sp,choice,c),pl=mnPlan(a,sp,ch);
   mnShowArea(a,sp,pl.ok?pl:{cells:[]},[c.x,c.y]);
   const go=(dx,dy,i)=>()=>{const n={x:c.x+dx,y:c.y+dy};mnCursor(a,sp,choice,inb(n.x,n.y)&&Math.max(Math.abs(n.x-a.x),Math.abs(n.y-a.y))<=Math.max(T.range,1)?n:c,i);};
   const items=[{label:'↑ 上へ',action:go(0,-1,0)},{label:'↓ 下へ',action:go(0,1,1)},{label:'← 左へ',action:go(-1,0,2)},{label:'→ 右へ',action:go(1,0,3)},
@@ -28736,7 +28825,8 @@ function mnConfirm(a,sp,choice){
   if(mnHasAdded(sp,'revive'))lines.push('追加：蘇生（'+chanceWord(R.cureReviveChance(a.key).chance,'成功')+'）'+(choice.revive?'（'+ALLY[choice.revive].name+'）':'（気絶した仲間がいない）'));
   // Ver 0.1.214：ユニークスキル（突然変異）の名前と説明
   if(mnUq(sp))lines.push('〈'+mnUqName(sp)+'〉'+mnRT().UNIQUE[sp.unique].desc);
-  const who=mnFriendly(sp)?'味方 '+pl.mates.length+'人':sp.delivery==='wall'?'':'敵 '+pl.foes.length+(pl.walls.length?'・壁 '+pl.walls.length:'');
+  const nst=sp.effects.some(e=>e.slot==='added'&&e.kind==='status'),nr=nst&&(sp.delivery==='wall'||(mnFriendly(sp)&&sp.delivery!=='mist'))?'敵 '+mnFoesIn(mnNearCells(sp,pl)).length:'';
+  const who=sp.delivery==='wall'?nr:mnFriendly(sp)?'味方 '+pl.mates.length+'人'+(nr?'・'+nr:''):'敵 '+pl.foes.length+(pl.walls.length?'・壁 '+pl.walls.length:'');
   openMenu({title:a.name+'「'+sp.name+'」',tcol:'#9fe8ff',text:(who?'当たる：'+who+'\n':'')+lines.join('\n')+'\n技ゲージ '+mnNeed(sp)+'（使うと 0）・1ターン',bottom:true,skp:true,items:[
     {label:'使う',col:'#ffd24a',action:()=>{G.skPrev=null;closeAll();mnCast(a,sp,choice);}},
     {label:'もどる',action:()=>{G.skPrev=null;closeAll();mnTarget(a,sp,{revive:choice.revive});}}]});
@@ -29081,7 +29171,7 @@ var PXLIVE = {
     delete S.caster.rx; G = g; P = S.P; allies = S.allies;
   },
   // 毒・火傷・継続回復などの数字（魔法の結果の数字と重ならないように、少しあとに出す）
-  tick: function (e, d) { var q = G.pops.length; pxHit++; try { pxPop0(e, String(d), '#c8ff8a'); } finally { pxHit--; } for (; q < G.pops.length; q++) G.pops[q].t0 += 650; },
+  tick: function (e, d, up) { var q = G.pops.length; pxHit++; try { pxPop0(e, String(d), '#c8ff8a'); } finally { pxHit--; } for (; q < G.pops.length; q++) { G.pops[q].t0 += 650; G.pops[q].y -= 11 * (up || 0); } },
   bolt: function (a, b) {
     var p = tileC(a), q = tileC(b);
     sfx('ebolt');
@@ -29212,7 +29302,7 @@ window.__PRACTICE_LIVE = (function () {
       if (m.slow > 0) o.slow = { turns: m.slow };
       // 攻撃力ダウン：本編は付けた T に 1 足して入れる（敵の番の前に 1 減らすため）。表示は残りの T
       if (m.adnT > 1) o.atk_down = { turns: m.adnT - 1 };
-      if (m.slip && m.slip.t > 0) o[PXN_SLIP[m.slip.nm] || 'poison'] = { turns: m.slip.t };
+      slipParts(m).forEach(function (q) { o[PXN_SLIP[q.nm] || 'poison'] = { turns: q.t }; });
       return o;
     }
     function allyStatuses(a) {
@@ -29231,7 +29321,7 @@ window.__PRACTICE_LIVE = (function () {
         return { turn: S.G.turn, floor: 1, map: { width: PR.W, height: PR.H, rows: PR.mapRows() }, units: units, installations: ins };
       } finally { off(); }
     }
-    function modeOf(sp) { var m = RT.SHAPE_TARGET[sp.shape].mode; return m === 'wall' ? 'point' : m; }
+    function modeOf(sp) { var m = RT.targetOf(sp).mode; return m === 'wall' ? 'point' : m; }
     function spellView(id) {
       var x = spells[id]; if (!x) return null;
       var sp = x.sp, main = sp.effects[0], SY = K.TABLES.SYNC;
@@ -29267,8 +29357,8 @@ window.__PRACTICE_LIVE = (function () {
         var pl = mnPlan(S.caster, x.sp, toChoice(ch) || {});
         if (!pl.ok) return { ok: false, code: 'CANNOT_TARGET', why: pl.why };
         var ids = pl.foes.concat(pl.mates).map(pxnId).filter(Boolean).map(function (u) { return { id: u }; });
-        var bolt = RT.SHAPE_TARGET[x.sp.shape].mode === 'direction' && x.sp.shape !== 'fan';
-        return { ok: true, affected: ids, cells: bolt ? pl.foes.map(function (m) { return [m.x, m.y]; }).concat(pl.walls.map(function (w) { return [w.x, w.y]; })) : pl.cells.map(function (c) { return c.slice(); }), path: bolt ? pl.cells.map(function (c) { return c.slice(); }) : [] };
+        var bolt = RT.targetOf(x.sp).mode === 'direction' && x.sp.shape !== 'fan';
+        return { ok: true, affected: ids, cells: bolt && pl.path ? pl.cells.filter(function (c) { return Math.max(Math.abs(c[0] - pl.center[0]), Math.abs(c[1] - pl.center[1])) <= RT.AREA_RADIUS[x.sp.area]; }) : bolt ? pl.foes.map(function (m) { return [m.x, m.y]; }).concat(pl.walls.map(function (w) { return [w.x, w.y]; })) : pl.cells.map(function (c) { return c.slice(); }), path: bolt ? (pl.path || pl.cells).map(function (c) { return c.slice(); }) : [] };
       } finally { off(); }
     }
     function friendly(sp) { return sp.subject === 'heal' || sp.subject === 'defense'; }
@@ -29280,7 +29370,7 @@ window.__PRACTICE_LIVE = (function () {
     }
     function defaultChoice(id) {
       var x = spells[id]; if (!x) return {};
-      var mode = RT.SHAPE_TARGET[x.sp.shape].mode, c = S.caster, ok = function (ch) { return plan(id, ch).ok; };
+      var mode = RT.targetOf(x.sp).mode, c = S.caster, ok = function (ch) { return plan(id, ch).ok; };
       if (mode === 'self') return {};
       if (mode === 'direction') {
         var gs = golems().slice().sort(function (a, b) { return cheb(c, a) - cheb(c, b); });
@@ -29324,13 +29414,18 @@ window.__PRACTICE_LIVE = (function () {
         mnTickParty();
         golems().forEach(function (m) {
           mnMistMon(m);
-          if (m.slip && m.slip.t > 0) {
-            var nm = PXN_SLIP[m.slip.nm] || 'poison';
-            pxnPush({ type: 'damage', target: m.mnId, applied: m.slip.d, source: nm });
-            tick(m, m.slip.d);
-            S.totals[m.mnId] = (S.totals[m.mnId] || 0) + m.slip.d;
-            m.slip.t--;
-            if (m.slip.t <= 0) delete m.slip;
+          // Ver 0.1.295：毒と火傷は、両方残ることがある（slip と slip.b）
+          var sl = slipParts(m);
+          sl.forEach(function (q, up) {
+            var nm = PXN_SLIP[q.nm] || 'poison';
+            pxnPush({ type: 'damage', target: m.mnId, applied: q.d, source: nm });
+            tick(m, q.d, up);
+            S.totals[m.mnId] = (S.totals[m.mnId] || 0) + q.d;
+            q.t--;
+          });
+          if (sl.length) {
+            sl = sl.filter(function (q) { return q.t > 0; });
+            if (sl[0]) { delete sl[0].b; m.slip = sl[0]; if (sl[1]) m.slip.b = sl[1]; } else delete m.slip;
           }
           ['sleep', 'frz2', 'stun', 'conf', 'slow', 'stunImm', 'sealImm'].forEach(function (k) { if (m[k] > 0 && m[k] < 900) m[k]--; });
           if (m.sealT > 0) { m.sealT--; if (m.sealT <= 0) m.sealed = false; }
