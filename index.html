@@ -1075,10 +1075,12 @@ body.mob .menu .mx .mpor{height:130px}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const GAMEVER='Ver 0.1.297'; // タイトル画面の右下に表示（更新のたびに上げる）
+const GAMEVER='Ver 0.1.299'; // タイトル画面の右下に表示（更新のたびに上げる）
 // タイトルの版の近くに出す、更新の日付と知らせ（Ver 0.1.223・ユーザーの依頼）。版ごとに書きかえる
 // Ver 0.1.227：更新のお知らせの一覧（ユーザーの文。新しいものが上）。タイトルの「詳細を見る」で出す。版ごとに上に足す
 const GAMENEWS_LIST=[
+ // Ver 0.1.299：ユーザーの依頼（2026-12-31「今日の日付で魔法生成の調整という項目を」「ネタバレになるから、軽く」）。種類と説明は、今までの形に合わせて Claude が付けた（仮）
+ {date:'12/31',tag:'調整',head:'魔法生成の調整',text:'魔法生成のバランスを調整しました'},
  // Ver 0.1.272：ユーザーの依頼（2026-12-23「お知らせに足す」＝今回の新しいエフェクトのこと）。文と種類は、今までの形に合わせて Claude が付けた（仮）
  {date:'12/23',tag:'調整',head:'スキルと魔法のエフェクトを新しくしました',text:'技と魔法に、新しいエフェクトと魔法陣を追加しました'},
  // Ver 0.1.264：ユーザーの依頼（2026-12-21「更新情報に今日の日付で、マップのビジュアルを更新しましたと書いてください」）。種類と説明は、今までの形に合わせて Claude が付けた（仮）
@@ -1102,7 +1104,7 @@ const GAMENEWS_LIST=[
  {date:'11/25',tag:'新実績',head:'道具の売買に実績が追加！',text:'道具を売ることで実績が解除され、売買が少し有利になります。'},
  {date:'11/25',tag:'新機能',head:'超モンスターハウス実装！',text:'50F以上の深層で、全滅必至の魔物の巣窟が発見されるようになった'}];
 // タイトルの右下の知らせ（いちばん新しい「新キャラ・新機能」のもの）
-const GAMENEWS={date:'2026-12-23',head:'スキルと魔法のエフェクトを新しくしました',text:'技と魔法に、新しいエフェクトと魔法陣を追加しました'};
+const GAMENEWS={date:'2026-12-31',head:'魔法生成の調整',text:'魔法生成のバランスを調整しました'};
 // Ver 0.1.72：ユーザーの指示で、ラズと仲間6人の道や部屋の絵を、すべて前の 48×48 に戻した（新しい高い絵は、なじみが悪かったため）。
 //   新しい絵の資料・取りこみ道具・sprites_sheet.js の絵（razTall など）は、直してまた差しかえるかもしれないので残してある。下の7行を '〜Tall' にすれば戻る
 // Ver 0.1.58：道や部屋で動くラズの絵の切りかえ（試験実装）。'razTall'＝新しい 48×72 の絵（画面では 24×36・足元は今まで通り）／'raz'＝前の 48×48 の絵
@@ -9998,7 +10000,7 @@ function fxMagicNow(a,sp,pl){
 'use strict';
 /* ================= Ver 0.1.271：レジェンドの魔法のエフェクト（ユーザーの依頼・見本で OK） =================
    魔法工房でできた、珍しさがレジェンドの魔法だけ。流れ：カットイン → いちばん豪華な魔法陣 → 発光 → レジェンドのエフェクト（skillfx.js の fxPlay で流す）。
-   ・効果の種類ごとに 3 つあり、唱えるたびにどれかが出る（続けて同じものは出さない）。壁の魔法は、今までどおり魔法陣だけ。毒の攻撃は、状態異常の 3 つ。
+   ・効果の種類ごとに 3 つあり、Ver 0.1.298 から、魔法が生まれた時に 1 つに決まり、いつも同じものが出る（ユーザーの決定）。壁の魔法は、今までどおり魔法陣だけ。毒の攻撃は、状態異常の 3 つ。
    ・確率で出るユニークスキル（魔力反響・魔導共鳴・爆発・侵食・祝福の天秤）が当たったときは、魔法陣が虹色（当たりは magicnext.js の mnPreRoll が先に決める。確率は変えない）。
    ・的が 2 つ以上のときは、まん中に大きく 1 つ出し、それぞれの的にはふつうのエフェクトを重ねる。
    ・見た目と音だけ。数値・範囲・確率・保存は変えない。呼び名・音・色・秒は仮。
@@ -10055,19 +10057,24 @@ const LGKIND={fire:['meteor','phoenix','firestorm'],ice:['lotus','spears','blizz
 MCOL.thunderP=['120,90,255','240,232,255','190,120,255'];
 MCOL.rainbow=['190,150,255','255,250,255','255,170,215'];
 /* ---- どれを出すか ---- */
-let LGSEL=null,LGLAST={};
+let LGSEL=null;
 function lgKind(sp){
   if(!sp||!sp.legend||sp.delivery==='wall')return null;
   const m=sp.effects[0];if(!m)return null;
   if(m.kind==='damage')return LGKIND[m.element]?m.element:'status';
   if(m.kind==='status')return'status';
   const k=mnFxKey(sp);return LGKIND[k]?k:null;}
-function lgPick(kind){const L=LGKIND[kind].filter(n=>n!==LGLAST[kind]),n=L[Math.floor(Math.random()*L.length)];LGLAST[kind]=n;return n;}
+// 魔法の ID（生まれた時に決まる、魔法ごとにちがう文字）から 3 つのうちの 1 つを決める。保存には何も足さないので、前に作った魔法も同じように決まる
+function lgPick(kind,sp){
+  const s=String(sp&&(sp.birthId||sp.fixtureId)||'');let h=2166136261;
+  for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);
+  h=Math.imul(h^(h>>>15),2246822519);h=Math.imul(h^(h>>>13),3266489917);h=(h^(h>>>16))>>>0;
+  const L=LGKIND[kind];return L[h%L.length];}
 // カットインが始まるときに呼ぶ：使う絵と音を読みはじめる。rain＝虹色の魔法陣
 function fxMagicReady(sp,rain){
   const id=fxMagicId(sp),kind=lgKind(sp);LGSEL=null;if(id)fxSheet(id);
   if(!kind&&!rain)return;
-  const n=kind?lgPick(kind):null;LGSEL={sp,id:n,rain:!!rain};
+  const n=kind?lgPick(kind,sp):null;LGSEL={sp,id:n,rain:!!rain};
   if(n){fxSheet('lg_'+n);sndLoad('lg_'+n);}}
 function lgOf(sp){return LGSEL&&LGSEL.sp===sp?LGSEL:null;}
 function lgCirc(sp){const q=lgOf(sp);if(!q)return null;return q.rain?[3,'rainbow']:q.id?[3,LGT[q.id].col]:null;}
